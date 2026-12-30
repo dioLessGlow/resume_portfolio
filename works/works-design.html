@@ -6,7 +6,9 @@
 try{if(sessionStorage.getItem('__prNoAnim')==='1'){sessionStorage.removeItem('__prNoAnim');document.documentElement.setAttribute('data-pr-noanim','1');}}catch(e){}
 if(document.documentElement.getAttribute('data-pr-noanim')==='1'){try{if(history.scrollRestoration)history.scrollRestoration='manual';window.addEventListener('load',function(){window.scrollTo(0,0);});document.addEventListener('DOMContentLoaded',function(){window.scrollTo(0,0);});}catch(e){}var __st=document.createElement('style');__st.textContent='html[data-pr-noanim] .welcome-text,html[data-pr-noanim] .welcome-text::after,html[data-pr-noanim] .sub-text,html[data-pr-noanim] .hint{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}html[data-pr-noanim] .welcome-text::after{width:clamp(100px,20vw,200px)!important}html[data-pr-noanim] .loader{display:none!important}@keyframes __prBounceIn{0%{opacity:0;transform:translateY(42px) scale(.985)}100%{opacity:1;transform:translateY(0) scale(1)}}html[data-pr-noanim] .pr-bounce{animation:__prBounceIn .62s cubic-bezier(.34,1.42,.64,1) backwards}';document.head.appendChild(__st);document.addEventListener('DOMContentLoaded',function(){try{var SL='body>:not(#loader-container):not(#header-container):not(#footer-container):not(#back-loader):not(script):not(style)';var els=document.querySelectorAll(SL);for(var i=0;i<els.length;i++){var el=els[i];if(getComputedStyle(el).position==='fixed')continue;var d=el.querySelectorAll('*'),bad=false;for(var j=0;j<d.length;j++){if(getComputedStyle(d[j]).position==='fixed'){bad=true;break;}}if(!bad)el.className+=' pr-bounce';}}catch(e){}});}
 var sy=0,sx=0,dragging=false,pull=0,clr=null,ui=null,ico=null,txt=null,loading=false,scroller=null;
-var MAX=90,TH=56;
+var MAX=64,TH=42;
+// 提示条从 header 下沿拉出：取当前 header 实际高度（无 header 的页面为 0）
+function prHeaderH(){var h=document.querySelector('.site-header');return h?Math.round(h.getBoundingClientRect().height):0;}
 function body(){return document.body;}
 /* 找到触点所在的最近可滚祖先：照片墙局部滚动时用墙的边界判断，其余回退整页 */
 function findScroller(el){
@@ -22,7 +24,7 @@ function ensureUI(){
   if(ui)return ui;
   var b=body();if(!b)return null;
   ui=document.createElement('div');
-  ui.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;gap:8px;height:52px;transform:translateY(-60px);color:#2f7d32;font:14px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;pointer-events:none;';
+  ui.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;display:flex;align-items:center;justify-content:center;gap:8px;height:40px;transform:translateY(-40px);color:#2f7d32;font:14px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;pointer-events:none;';
   ico=document.createElement('span');
   ico.style.cssText='display:inline-block;width:18px;height:18px;box-sizing:border-box;border:2px solid #2f7d32;border-top-color:transparent;border-radius:50%;';
   txt=document.createElement('span');txt.textContent='下拉刷新';
@@ -32,7 +34,7 @@ function ensureUI(){
 }
 function setUI(p){
   var u=ensureUI();if(!u)return;
-  u.style.transform='translateY('+(p-56)+'px)';
+  u.style.top=prHeaderH()+'px';u.style.transform='translateY('+(-40+Math.min(1,p/TH)*40)+'px)';
   if(loading)return;
   if(p>=TH){txt.textContent='松开刷新';ico.style.transform='rotate(180deg)';}
   else{txt.textContent='下拉刷新';ico.style.transform='rotate('+(p*3)+'deg)';}
@@ -44,7 +46,7 @@ function setPull(p){
 function spring(){
   var els=setMoveY(0,'translate .4s cubic-bezier(.34,1.4,.64,1)');
   pull=0;
-  if(ui)ui.style.transform='translateY(-60px)';
+  if(ui)ui.style.transform='translateY(-40px)';
   if(clr)clearTimeout(clr);
   clr=setTimeout(function(){for(var i=0;i<els.length;i++)els[i].style.transition='';},460);
 }
@@ -52,8 +54,8 @@ function doRefresh(){
   loading=true;
   if(!document.getElementById('__prkf')){var st=document.createElement('style');st.id='__prkf';st.textContent='@keyframes __prspin{to{transform:rotate(360deg)}}';document.head.appendChild(st);}
   txt.textContent='刷新中…';ico.style.animation='__prspin .7s linear infinite';ico.style.transform='';
-  setMoveY(52,'translate .2s');
-  if(ui)ui.style.transform='translateY(48px)';
+  setMoveY(40,'translate .2s');
+  if(ui)ui.style.transform='translateY(0px)';
   try{sessionStorage.setItem('__prNoAnim','1');}catch(e){}
   setTimeout(function(){location.reload();},450);
 }
@@ -80,7 +82,7 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
     <link rel="stylesheet" href="../css/header.css">
     <link rel="stylesheet" href="../css/footer.css">
-    <link rel="stylesheet" href="../css/intro.css">
+    <link rel="stylesheet" href="../css/index.css">
 <style>
         * {
             border: 0;
@@ -98,43 +100,93 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
             --primary5: hsl(var(--hue) 90% 55%);
             --primary6: hsl(var(--hue) 90% 45%);
             --trans-dur: 0.3s;
-            --fs-xl: clamp(1.5rem, 1.2rem + 1.5vw, 3rem);
             --color-text: #1a1a2e;
             --color-text-muted: #6b7280;
-            font-size: clamp(1.25rem, 1rem + 1.25vw, 2.5rem);
+            /* 不再给 :root 设 font-size（旧值 clamp(1.25rem,...) 会让全站 rem 随视口漂移）；
+               所有字号改由 --wd-* 的 px 型 clamp 变量统一控制 */
+        }
+
+        /* body 是 flex column：锁死高度，flex 链才有确定的可用空间上限，
+           展开照片墙时内容不会把 body 撑过 100dvh（超出由 .pc-grid-wrap 内部滚动承接） */
+        html,
+        body {
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            overscroll-behavior: none;
+            overscroll-behavior-y: none;
         }
 
         body {
             font-family: "Space Grotesk", "Noto Sans SC", sans-serif;
-            min-height: 100vh;
-    min-height: 100dvh;
         }
 
+        /* ===== 框架：与 works.html / home 一致 =====
+           body(flex column，来自 index.css) -> .main-wrapper(flex:1,min-height:0)
+           -> .works-container(flex:1) -> .poster-showcase(flex:1) -> #app(flex:1)，
+           整条 flex 链接住 header/footer 之间的全部高度，不再写死 calc(100dvh - 104px)。
+           header/footer 为 fixed 悬浮层，上下由 --wd-pad-* 预留净空。
+           组件尺寸/间距/字号统一 clamp(MIN, calc(MIN+(100vw-320px)*k), MAX)，
+           k=(MAX-MIN)/110，320→430 线性、430 锁定；431 起桌面档 vw 型 clamp 接管。
+           每项再取 min(..., --wd-budget×系数)，矮屏按可用高度等比缩小，保证一屏不滚动。 */
         .main-wrapper {
+            --wd-pad-top:    clamp(44px, calc(44px + (100vw - 320px) * 0.018182), 46px);
+            --wd-pad-bottom: 54px;
+            --wd-gutter:     clamp(8px, calc(8px + (100vw - 320px) * 0.018182), 10px);
+            --wd-budget:     calc(100dvh - var(--wd-pad-top) - var(--wd-pad-bottom));
+
+            --wd-title-gap:  min(clamp(16px, calc(16px + (100vw - 320px) * 0.036364), 20px), calc(var(--wd-budget) * 0.03));
+            --wd-title-fs:   min(clamp(22px, calc(22px + (100vw - 320px) * 0.054545), 28px), calc(var(--wd-budget) * 0.062));
+            --wd-sub-fs:     min(clamp(11px, calc(11px + (100vw - 320px) * 0.018182), 13px), calc(var(--wd-budget) * 0.028));
+            --wd-app-pad:    min(clamp(12px, calc(12px + (100vw - 320px) * 0.036364), 16px), calc(var(--wd-budget) * 0.028));
+
+            --wd-folder-w:   min(clamp(86px, calc(86px + (100vw - 320px) * 0.127273), 100px), calc(var(--wd-budget) * 0.20));
+            --wd-folder-gap: min(clamp(10px, calc(10px + (100vw - 320px) * 0.090909), 20px), calc(var(--wd-budget) * 0.034));
+            --wd-folder-pt:  min(clamp(24px, calc(24px + (100vw - 320px) * 0.072727), 32px), calc(var(--wd-budget) * 0.06));
+            --wd-folder-pb:  min(clamp(8px, calc(8px + (100vw - 320px) * 0.018182), 10px), calc(var(--wd-budget) * 0.02));
+
+            --wd-root-gap:   min(clamp(16px, calc(16px + (100vw - 320px) * 0.054545), 22px), calc(var(--wd-budget) * 0.038));
+            --wd-root-py:    min(clamp(8px, calc(8px + (100vw - 320px) * 0.018182), 10px), calc(var(--wd-budget) * 0.02));
+
+            --wd-pc-w:       min(clamp(100px, calc(100px + (100vw - 320px) * 0.181818), 120px), calc(var(--wd-budget) * 0.24));
+            --wd-pc-minh:    min(clamp(140px, calc(140px + (100vw - 320px) * 0.145455), 156px), calc(var(--wd-budget) * 0.32));
+            --wd-pc-imgmin:  min(clamp(96px, calc(96px + (100vw - 320px) * 0.218182), 120px), calc(var(--wd-budget) * 0.24));
+            --wd-grid-gap:   min(clamp(12px, calc(12px + (100vw - 320px) * 0.036364), 16px), calc(var(--wd-budget) * 0.028));
+            --wd-grid-extra: min(clamp(90px, calc(90px + (100vw - 320px) * 0.272727), 120px), calc(var(--wd-budget) * 0.20));
+            --wd-card-fs:    min(clamp(10px, calc(10px + (100vw - 320px) * 0.018182), 12px), calc(var(--wd-budget) * 0.024));
+
             position: relative;
-            padding-top: 80px;
-            padding-bottom: 40px;
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            padding-top: var(--wd-pad-top);
+            padding-bottom: var(--wd-pad-bottom);
+            /* 左右留白统一交给 --wd-gutter，避免与 index.css 移动端块的 padding 叠成两层 */
+            padding-left: 0;
+            padding-right: 0;
         }
 
         /* 标题绝对定位：完全不参与布局、不占位。
            文件夹位置由 #app 高度决定，与标题显隐无关，切换时纹丝不动 */
         .page-header {
             position: absolute;
-            top: 80px;
+            top: calc(var(--wd-pad-top) + var(--wd-title-gap));
             left: 0;
             right: 0;
             text-align: center;
-            padding: 0 20px;
+            padding: 0 var(--wd-gutter);
             pointer-events: none;
         }
 
         .page-header h1 {
-            font-size: var(--fs-xl);
+            font-size: var(--wd-title-fs);
             color: var(--color-text);
-            margin-bottom: 8px;
+            margin-bottom: min(clamp(6px, calc(6px + (100vw - 320px) * 0.018182), 8px), calc(var(--wd-budget) * 0.014));
         }
 
         .page-header p {
+            font-size: var(--wd-sub-fs);
             color: var(--color-text-muted);
         }
 
@@ -144,8 +196,21 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
         }
 
         .works-container {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
             max-width: 1100px;
             margin: 0 auto;
+            padding: 0 var(--wd-gutter);
+        }
+
+        .poster-showcase {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
         }
 
         /* 文件夹一排：6 个固定宽度一排放下，隐藏滚动条，不提供拖拽；
@@ -163,7 +228,6 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
                 /* 宽度随内容收缩并居中，两侧留出空间给箭头，避免探出被 #app 的 overflow:hidden 裁掉 */
                 width: fit-content;
                 max-width: 1100px;
-                --folder-w: 116px; /* 固定宽度：6 个一排，不再随视口缩放 */
             }
         }
         .pc-folders {
@@ -189,9 +253,8 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
             .pc-folder-arrow.lb-arrow--next { right: -52px; left: auto; }
         }
         #app {
-            /* 标题已脱离文档流，这里直接吃到视口底部：底部位置恒定，文件夹不动 */
-            /* 锁一屏高度：展开照片墙时不再把整排文件夹往下推，改由墙内部滚动 */
-            height: calc(100dvh - 126px);
+            /* flex 链接住剩余高度：展开照片墙时不再把整排文件夹往下推，改由墙内部滚动 */
+            flex: 1;
             min-height: 0;
             overflow: hidden;
             display: flex;
@@ -199,7 +262,7 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
             align-items: center;
             /* 文件夹靠页面底部（页脚上方）落位，把留白全部集中到上方 */
             justify-content: flex-end;
-            padding: 20px;
+            padding: var(--wd-app-pad);
         }
 
         /* 根容器铺满一屏：墙贴顶、文件夹靠底，展开前后文件夹位置一致 */
@@ -223,54 +286,18 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
         }
         .pc-grid-wrap::-webkit-scrollbar { display: none; }
 
-        @media (max-width: 768px) {
-
-            .main-wrapper {
-                padding-top: 64px;
-            }
-
-            .page-header {
-                top: 64px;
-                padding: 0 16px;
-            }
-
-            .page-header h1 {
-                font-size: clamp(1.25rem, 1rem + 1vw, 2rem);
-            }
-
-            .page-header p {
-                font-size: 0.85rem;
-            }
-
-            /* 手机端：整页锁成一屏。文件夹行永远钉在底部不动，展开的照片墙吃掉上方剩余空间，
-               卡片高度按「3 行塞进剩余高度」反算，所以展开也不需要滚动 */
-            #app {
-                padding: 12px;
-                /* 标题不占位，直接吃满到视口底部；上沿 64px 是固定导航 */
-                height: calc(100dvh - 104px);
-                min-height: 0;
-                overflow: hidden;
-                --pc-w: 100%;
-                --pc-minh: 0px;
-                /* 局部滚动：卡片高度固定、图更大；照片墙超出时自身滚动，不再按行数硬压缩 */
-                --pc-imgmin: clamp(116px, 32vw, 150px);
-                --pc-imgmax: var(--pc-imgmin);
-                --root-py: 8px;
-                /* 墙与文件夹行之间留足空隙，避免文件夹的耳朵压到照片卡 */
-                --root-gap: 26px;
-            }
-
+        /* ===== 移动端档：320→430 线性、430 锁定；431~599 触屏手机沿用此结构 ===== */
+        @media (max-width: 430px), (hover: none) and (max-width: 599px) {
             .pc-grid-wrap {
-                /* 手机锁定 2 行可视高度；桌面按剩余空间自适应。
-                   flex-shrink 允许：屏幕矮时先让墙收缩（墙内滚动），
-                   文件夹行永远保住自己的位置，不会被图片挤下去 */
-                flex: 0 1 auto;
-                height: calc(var(--pc-imgmin) * 2 + 136px);
+                /* 与桌面一致：吃掉「网格与文件夹行之间」的全部剩余空间，不再锁 2 行可视高度。
+                   内容超高时仍由墙内滚动承接；文件夹行的 margin-top:auto 因无剩余空间自动归 0，
+                   位置保持不变，空白不再落在墙与文件夹之间 */
+                flex: 1 1 auto;
+                height: auto;
                 max-height: 100%;
                 /* 从导航下方往下挪一点，不贴着顶 */
-                margin-top: clamp(12px, 4vw, 22px);
+                margin-top: min(clamp(12px, calc(12px + (100vw - 320px) * 0.090909), 22px), calc(var(--wd-budget) * 0.035));
             }
-
             .pc-grid {
                 height: auto;
                 align-content: start;
@@ -376,6 +403,39 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
             .lightbox__btn { width: 32px; height: 32px; }
             .lightbox__btn svg { width: 14px; height: 14px; }
             .lightbox__close { top: 16px; right: 16px; }
+        }
+
+        /* 431~599 触屏手机：header.css 在这一档已是桌面 60px，顶部避让需同步到 64px */
+        @media (hover: none) and (min-width: 431px) and (max-width: 599px) {
+            .main-wrapper { --wd-pad-top: 64px; }
+        }
+
+        /* ===== 触屏平板 + 电脑端共用桌面一套（vw 型 clamp，430→431 无缝） ===== */
+        @media (hover: none) and (min-width: 600px), (hover: hover) and (min-width: 431px) {
+            .main-wrapper {
+                --wd-pad-top:    clamp(64px, 6.1vw, 88px);
+                --wd-gutter:     clamp(10px, 2vw, 32px);
+                --wd-title-gap:  min(clamp(8px, 0.8vw, 14px), calc(var(--wd-budget) * 0.02));
+                --wd-title-fs:   min(clamp(28px, 4.4vw, 64px), calc(var(--wd-budget) * 0.09));
+                --wd-sub-fs:     min(clamp(13px, 1vw, 18px), calc(var(--wd-budget) * 0.028));
+                --wd-app-pad:    min(clamp(16px, 1.4vw, 20px), calc(var(--wd-budget) * 0.028));
+
+                /* 下限贴近旧版桌面固定 116px：窄桌面（769~900）仍会放不下 6 个 → 两侧箭头可用 */
+                --wd-folder-w:   min(clamp(110px, 8.2vw, 150px), calc(var(--wd-budget) * 0.20));
+                --wd-folder-gap: min(clamp(20px, 2.5vw, 36px), calc(var(--wd-budget) * 0.034));
+                --wd-folder-pt:  min(clamp(28px, 2.4vw, 36px), calc(var(--wd-budget) * 0.06));
+                --wd-folder-pb: min(clamp(10px, 0.8vw, 14px), calc(var(--wd-budget) * 0.02));
+
+                --wd-root-gap:   min(clamp(22px, 2.6vw, 36px), calc(var(--wd-budget) * 0.038));
+                --wd-root-py:    min(clamp(10px, 1vw, 16px), calc(var(--wd-budget) * 0.02));
+
+                --wd-pc-w:       min(clamp(120px, 10vw, 180px), calc(var(--wd-budget) * 0.24));
+                --wd-pc-minh:    min(clamp(156px, 13vw, 220px), calc(var(--wd-budget) * 0.32));
+                --wd-pc-imgmin:  min(clamp(120px, 10vw, 170px), calc(var(--wd-budget) * 0.24));
+                --wd-grid-gap:   min(clamp(16px, 1.4vw, 24px), calc(var(--wd-budget) * 0.028));
+                --wd-grid-extra: min(clamp(120px, 10vw, 180px), calc(var(--wd-budget) * 0.20));
+                --wd-card-fs:    min(clamp(12px, 0.9vw, 15px), calc(var(--wd-budget) * 0.024));
+            }
         }
     </style>
 <base target="_blank">
@@ -588,8 +648,8 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
                     delay: index * 0.02
                 },
                 style: {
-                    width: 'var(--pc-w, 140px)',
-                    minHeight: 'var(--pc-minh, 180px)',
+                    width: 'var(--wd-pc-w, 140px)',
+                    minHeight: 'var(--wd-pc-minh, 180px)',
                     backgroundColor: '#f5f5dc',
                     padding: '10px 10px 8px 10px',
                     cursor: 'pointer',
@@ -614,8 +674,8 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
                         backgroundColor: '#efece0',
                         overflow: 'hidden',
                         position: 'relative',
-                        minHeight: 'var(--pc-imgmin, 100px)',
-                        maxHeight: 'var(--pc-imgmax, 160px)',
+                        minHeight: 'var(--wd-pc-imgmin, 100px)',
+                        maxHeight: 'var(--wd-pc-imgmin, 160px)',
                         borderRadius: '2px'
                     }
                 },
@@ -668,7 +728,7 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
                     style: {
                         marginTop: '8px',
                         fontFamily: '"IM Fell DW Pica SC", serif',
-                        fontSize: '12px',
+                        fontSize: 'var(--wd-card-fs, 12px)',
                         textAlign: 'center',
                         color: '#333',
                         lineHeight: 1.3,
@@ -747,7 +807,7 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
                 style: {
                     position: 'relative',
                     flex: '0 0 auto',
-                    width: 'var(--folder-w, clamp(96px, 25vw, 160px))',
+                    width: 'var(--wd-folder-w, clamp(96px, 25vw, 160px))',
                     aspectRatio: '5/4',
                     borderRadius: '12px',
                     cursor: 'pointer',
@@ -1035,8 +1095,8 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
-                    gap: 'var(--root-gap, 36px)',
-                    padding: 'var(--root-py, 24px) 0',
+                    gap: 'var(--wd-root-gap, 36px)',
+                    padding: 'var(--wd-root-py, 24px) 0',
                     userSelect: 'none',
                     /* 不再撑 600px 空白：让内容自身高度决定，文件夹才能贴到底部 */
                     width: '100%'
@@ -1068,13 +1128,13 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
                             className: "pc-grid",
                             style: {
                                 display: 'grid',
-                                gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))',
-                                gap: '20px',
+                                gridTemplateColumns: 'repeat(auto-fill, minmax(var(--wd-pc-w, 140px), 1fr))',
+                                gap: 'var(--wd-grid-gap, 20px)',
                                 zIndex: 10,
                                 width: '100%',
                                 maxWidth: '800px',
                                 justifyItems: 'center',
-                                padding: '20px 0'
+                                padding: 'var(--wd-root-py, 20px) 0'
                             }
                         },
                             currentPhotos.map((p, i) =>
@@ -1104,9 +1164,9 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
                     style: {
                         display: 'flex',
                         flexWrap: 'nowrap',
-                        gap: 'clamp(16px, 4vw, 36px)',
+                        gap: 'var(--wd-folder-gap, clamp(16px, 4vw, 36px))',
                         width: '100%',
-                        padding: '34px 20px 12px',
+                        padding: 'var(--wd-folder-pt, 34px) var(--wd-gutter, 20px) var(--wd-folder-pb, 12px)',
                         overflowX: 'auto',
                         overflowY: 'hidden',
                         scrollSnapType: 'x proximity',

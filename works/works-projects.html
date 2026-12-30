@@ -8,7 +8,7 @@
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <link rel="stylesheet" href="../css/header.css">
     <link rel="stylesheet" href="../css/footer.css">
-    <link rel="stylesheet" href="../css/intro.css">
+    <link rel="stylesheet" href="../css/index.css">
     <link rel="stylesheet" href="../css/loader.css">
     <style>
         * {
@@ -34,23 +34,31 @@
         }
 
         .project-slider {
-            /* 桌面排版基准：所有几何值都由这几个变量推导，五个项目共用同一套尺寸 */
-            --sl-gutter: 32px;
-            --sl-pad-top: 88px;
-            --sl-pad-bottom: 40px;
-            --sl-left-w: 52%;
-            --sl-title-gap: 28px;
-            --sl-desc-w: 620px;
-            /* 描述最后一行与技术栈标签之间的固定间距（整块内部节奏） */
-            --sl-block-gap: 18px;
-            /* 卡片宽度 = 右栏可用的 92%；高度按 2.07 反算，教务百事通的卡片高度保持不变 */
-            --sl-card-h: calc((100vw - var(--sl-gutter) * 2) * 0.48 * 0.92 / 2.07);
-            --sl-content-h: calc(100dvh - var(--sl-pad-top) - var(--sl-pad-bottom));
+            /* ===== 框架与组件方法同 works.html =====
+               body(flex column) -> .project-slider(flex:1,min-height:0)，
+               由浏览器承接 header/footer 之间的全部高度，不再写死 100vh。
+               尺寸/间距/字号统一 clamp(MIN, calc(MIN + (100vw - 320px)*k), MAX)，
+               k=(MAX-MIN)/110，320→430 线性、430 锁定；431 起由桌面档 vw 型 clamp 接管。 */
+            --sl-gutter:     clamp(20px, calc(20px + (100vw - 320px) * 0.072727), 28px);
+            --sl-pad-top:    clamp(44px, calc(44px + (100vw - 320px) * 0.018182), 46px);
+            --sl-pad-bottom: 54px;
+            --sl-left-w:     52%;
+            --sl-title-gap:  clamp(20px, calc(20px + (100vw - 320px) * 0.072727), 28px);
+            --sl-desc-w:     620px;
+            --sl-block-gap:  18px;
+            --sl-title-fs:   clamp(40px, calc(40px + (100vw - 320px) * 0.145455), 56px);
+            --sl-desc-fs:    clamp(12px, calc(12px + (100vw - 320px) * 0.018182), 14px);
+            --sl-tech-fs:    clamp(10px, calc(10px + (100vw - 320px) * 0.018182), 12px);
+            --sl-tech-pad:   clamp(3px,  calc(3px  + (100vw - 320px) * 0.018182), 5px);
+            --sl-tech-gap:   clamp(2px,  calc(2px  + (100vw - 320px) * 0.054545), 8px);
+            --sl-cursor:     clamp(72px, calc(72px + (100vw - 320px) * 0.145455), 88px);
+            /* 桌面标题对齐卡片顶边用的几何推导（由当前变量算出，不再是写死的 480px 预留） */
+            --sl-content-h:  calc(100dvh - var(--sl-pad-top) - var(--sl-pad-bottom));
+            --sl-card-h:     calc((100vw - var(--sl-gutter) * 2) * 0.48 * 0.92 / 2.07);
 
             width: 100%;
-            height: 100vh;
-            height: 100dvh;
-            height: 100dvh;
+            flex: 1;
+            min-height: 0;
             overflow: hidden;
             /* 垂直手势交给 JS 切换项目，阻止浏览器把它当成页面滚动/下拉刷新 */
             touch-action: none;
@@ -62,7 +70,7 @@
             flex: 1;
             display: flex;
             flex-direction: column;
-            padding: 0 32px 40px;
+            padding: var(--sl-pad-top) var(--sl-gutter) var(--sl-pad-bottom);
             min-height: 0;
             position: relative;
         }
@@ -152,6 +160,8 @@
             width: 100%;
             height: 100%;
             position: relative;
+            /* 卡片宽度可用 cqw/cqh 反算自身高度，不再依赖视口硬编码 */
+            container-type: size;
         }
 
         .project-slider__slide {
@@ -359,17 +369,14 @@
             letter-spacing: 2px;
         }
 
-        @media screen and (max-width: 768px) {
+        @media (max-width: 430px), (hover: none) and (max-width: 599px) {
             .lightbox__btn { width: 32px; height: 32px; }
             .lightbox__btn svg { width: 14px; height: 14px; }
             .lightbox__close { top: 16px; right: 16px; }
         }
 
-        @media screen and (max-width: 768px) {
-            /* 手机上导航/footer 是 fixed 悬浮层：底部由 body 的 padding 预留 footer 高度 */
-            .project-slider__body {
-                padding: 56px 20px 66px;
-            }
+        @media (max-width: 430px), (hover: none) and (max-width: 599px) {
+            /* header/footer 是 fixed 悬浮层：上下由 --sl-pad-top/bottom 预留净空 */
 
             /* 手机版重排：标题 → 大图 → 描述，图片回到文档流不再漂在覆盖层上 */
             .project-slider__left {
@@ -378,8 +385,8 @@
 
             .project-slider__title {
                 order: 1;
-                font-size: clamp(40px, 13vw, 64px);
-                margin: 4px 0 8px;
+                font-size: var(--sl-title-fs);
+                margin: clamp(4px, calc(4px + (100vw - 320px) * 0.036364), 8px) 0 clamp(8px, calc(8px + (100vw - 320px) * 0.036364), 12px);
             }
 
             .project-slider__right {
@@ -387,11 +394,9 @@
                 position: static;
                 width: auto;
                 height: auto;
-                /* 三个项目的三个分区高度严格一致（取最高内容 MES 为基准）：
-                   图片区 = 100vh - 480px，任何项目都不收缩、不裁切 */
-                flex: 0 0 auto;
-                height: calc(100vh - 480px);
-                min-height: 120px;
+                /* 弹性链：图片区吃掉剩余高度，不再用 calc(100vh - 480px) 硬算 */
+                flex: 1 1 0;
+                min-height: 0;
                 display: flex;
                 align-items: center;
                 justify-content: center;
@@ -405,18 +410,18 @@
 
             .project-slider__slide {
                 top: 50%;
-                /* 卡片高度（宽/2.07）不得超过图片区高度，矮屏时按区高反算宽度 */
-                width: min(86%, calc((100vh - 480px) * 1.95));
+                /* 86% 容器宽 与 1.95×容器高 取小：卡片高（宽/2.07）永远不超出图片区 */
+                width: min(86cqw, 195cqh);
             }
 
             .project-slider__cursor {
-                width: 88px;
-                height: 88px;
+                width: var(--sl-cursor);
+                height: var(--sl-cursor);
             }
 
             /* 手机端维持原有观感，桌面端的新排版不渗透到窄屏 */
             .project-slider__description {
-                font-size: 13px;
+                font-size: var(--sl-desc-fs);
                 line-height: 1.8;
                 max-width: none;
                 padding-left: 0;
@@ -424,24 +429,31 @@
 
             .project-slider__tech {
                 padding-bottom: 0;
-                gap: 2px;
+                gap: var(--sl-tech-gap);
                 margin-top: 0;
             }
 
             .project-slider__tech span {
-                font-size: 11px;
-                padding: 3px 6px;
+                font-size: var(--sl-tech-fs);
+                padding: var(--sl-tech-pad) clamp(6px, calc(6px + (100vw - 320px) * 0.045455), 11px);
             }
         }
 
-        /* ≤1023px：图片区为绝对定位覆盖层，文字层会挡住卡片点击，放行 */
-        @media screen and (max-width: 1023px) {
+        /* 移动端档：图片为覆盖层时的点击放行（display:contents 下该规则无副作用） */
+        @media (max-width: 430px), (hover: none) and (max-width: 599px) {
             .project-slider__left {
                 pointer-events: none;
             }
         }
 
-        @media screen and (min-width: 1024px) {
+        @media (hover: none) and (min-width: 600px), (hover: hover) and (min-width: 431px) {
+            /* 桌面档：431 衔接值 = 430 锁定值；此后随视口 vw 平滑增长 */
+            .project-slider {
+                --sl-gutter:    clamp(28px, 2.2vw, 32px);
+                --sl-pad-top:   clamp(64px, 6.1vw, 88px);
+                --sl-title-gap: clamp(28px, 2vw, 32px);
+            }
+
             .project-slider__body {
                 flex-direction: row;
                 /* 桌面顶部预留固定导航净空，防止标题被裁切 */
@@ -454,6 +466,7 @@
                 z-index: auto;
                 /* 固定起点：不再随文案长短上下居中。标题顶边对齐图片卡顶边 */
                 justify-content: flex-start;
+                /* 固定起点：标题顶边对齐图片卡顶边，几何由 --sl-content-h / --sl-card-h 推导 */
                 padding-top: max(0px, calc((var(--sl-content-h) - var(--sl-card-h)) / 2));
             }
 
@@ -501,6 +514,75 @@
             .project-slider__tech {
                 margin-top: 0;
             }
+        }
+
+        /* 431~599 触屏手机：header.css 在这一档已是桌面 60px，顶部避让需同步到 64px */
+        @media (hover: none) and (min-width: 431px) and (max-width: 599px) {
+            .project-slider { --sl-pad-top: 64px; }
+        }
+
+        /* ===== 档内细分：431~767 窄桌面/小平板 =====
+           三档变量不变（桌面一套），但双栏会把长描述挤成十几行、溢到 footer，
+           因此这一档沿用移动端的「标题 → 图 → 描述」单栏结构；≥768 才是双栏。 */
+        @media (min-width: 431px) and (max-width: 767px) {
+            .project-slider__body { flex-direction: column; }
+            .project-slider__left { display: contents; }
+            .project-slider__title {
+                order: 1;
+                font-size: var(--sl-title-fs);
+                height: auto;
+                white-space: normal;
+                line-height: 1.15;
+                margin: clamp(4px, calc(4px + (100vw - 320px) * 0.036364), 8px) 0 clamp(8px, calc(8px + (100vw - 320px) * 0.036364), 12px);
+            }
+            .project-slider__right {
+                order: 2;
+                position: static;
+                width: auto;
+                height: auto;
+                flex: 1 1 0;
+                min-height: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                pointer-events: none;
+            }
+            .project-slider__slide { top: 50%; width: min(86cqw, 195cqh); }
+            .project-slider__cursor { width: var(--sl-cursor); height: var(--sl-cursor); }
+            .project-slider__footer {
+                order: 3;
+                margin-top: 12px;
+                flex-shrink: 0;
+                gap: 8px;
+            }
+            .project-slider__description {
+                font-size: var(--sl-desc-fs);
+                width: auto;
+                max-width: none;
+                line-height: 1.8;
+                padding-left: 0;
+            }
+            .project-slider__tech { gap: var(--sl-tech-gap); margin-top: 0; }
+            .project-slider__tech span {
+                font-size: var(--sl-tech-fs);
+                padding: var(--sl-tech-pad) clamp(6px, calc(6px + (100vw - 320px) * 0.045455), 11px);
+            }
+        }
+
+        /* 窄桌面 + 极矮屏：压缩文字固定开销，保证图片区不被压到 0（GSAP 会因高度 0 跳过渲染） */
+        @media (min-width: 431px) and (max-width: 767px) and (max-height: 640px) {
+            .project-slider { --sl-title-fs: clamp(36px, 4vw, 48px); --sl-desc-fs: 12px; }
+            .project-slider__description { line-height: 1.5; }
+            .project-slider__footer { margin-top: 6px; gap: 4px; }
+            .project-slider__tech span { padding: 2px 8px; }
+        }
+
+        /* 单栏 + 超矮屏（≤520 高）：再压一层文字开销，保证图片区仍有可见高度 */
+        @media (max-width: 767px) and (max-height: 520px) {
+            .project-slider { --sl-title-fs: clamp(30px, 9vw, 40px); --sl-desc-fs: 11px; }
+            .project-slider__description { line-height: 1.45; }
+            .project-slider__footer { margin-top: 6px; gap: 4px; }
+            .project-slider__tech span { padding: 2px 6px; }
         }
 
         @media (prefers-reduced-motion: reduce) {

@@ -6,14 +6,16 @@
 try{if(sessionStorage.getItem('__prNoAnim')==='1'){sessionStorage.removeItem('__prNoAnim');document.documentElement.setAttribute('data-pr-noanim','1');}}catch(e){}
 if(document.documentElement.getAttribute('data-pr-noanim')==='1'){try{if(history.scrollRestoration)history.scrollRestoration='manual';window.addEventListener('load',function(){window.scrollTo(0,0);});document.addEventListener('DOMContentLoaded',function(){window.scrollTo(0,0);});}catch(e){}var __st=document.createElement('style');__st.textContent='html[data-pr-noanim] .welcome-text,html[data-pr-noanim] .welcome-text::after,html[data-pr-noanim] .sub-text,html[data-pr-noanim] .hint{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}html[data-pr-noanim] .welcome-text::after{width:clamp(100px,20vw,200px)!important}html[data-pr-noanim] .loader{display:none!important}@keyframes __prBounceIn{0%{opacity:0;transform:translateY(42px) scale(.985)}100%{opacity:1;transform:translateY(0) scale(1)}}html[data-pr-noanim] .pr-bounce{animation:__prBounceIn .62s cubic-bezier(.34,1.42,.64,1) backwards}';document.head.appendChild(__st);document.addEventListener('DOMContentLoaded',function(){try{var SL='body>:not(#loader-container):not(#header-container):not(#footer-container):not(#back-loader):not(script):not(style)';var els=document.querySelectorAll(SL);for(var i=0;i<els.length;i++){var el=els[i];if(getComputedStyle(el).position==='fixed')continue;var d=el.querySelectorAll('*'),bad=false;for(var j=0;j<d.length;j++){if(getComputedStyle(d[j]).position==='fixed'){bad=true;break;}}if(!bad)el.className+=' pr-bounce';}}catch(e){}});}
 var sy=0,sx=0,dragging=false,pull=0,clr=null,ui=null,ico=null,txt=null,loading=false;
-var MAX=90,TH=56;
+var MAX=64,TH=42;
+// 提示条从 header 下沿拉出：取当前 header 实际高度（无 header 的页面为 0）
+function prHeaderH(){var h=document.querySelector('.site-header');return h?Math.round(h.getBoundingClientRect().height):0;}
 function body(){return document.body;}
 var SEL='body>:not(#loader-container):not(#header-container):not(#footer-container):not(#back-loader):not(script):not(style)';function movers(){return document.querySelectorAll(SEL);}var prFx=null;function prScan(){prFx=[];var a=movers();for(var i=0;i<a.length;i++){var f=false,d=a[i].querySelectorAll('*');for(var j=0;j<d.length;j++){if(getComputedStyle(d[j]).position==='fixed'){f=true;break;}}prFx.push(f);}}function setMoveY(p,trans){var els=movers();if(prFx===null)prScan();for(var i=0;i<els.length;i++){if(getComputedStyle(els[i]).position==='fixed'||prFx[i])continue;els[i].style.transition=trans||'none';els[i].style.translate=p?('0 '+p+'px'):'';}return els;}
 function ensureUI(){
   if(ui)return ui;
   var b=body();if(!b)return null;
   ui=document.createElement('div');
-  ui.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;gap:8px;height:52px;transform:translateY(-60px);color:#2f7d32;font:14px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;pointer-events:none;';
+  ui.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;display:flex;align-items:center;justify-content:center;gap:8px;height:40px;transform:translateY(-40px);color:#2f7d32;font:14px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;pointer-events:none;';
   ico=document.createElement('span');
   ico.style.cssText='display:inline-block;width:18px;height:18px;box-sizing:border-box;border:2px solid #2f7d32;border-top-color:transparent;border-radius:50%;';
   txt=document.createElement('span');txt.textContent='下拉刷新';
@@ -23,7 +25,7 @@ function ensureUI(){
 }
 function setUI(p){
   var u=ensureUI();if(!u)return;
-  u.style.transform='translateY('+(p-56)+'px)';
+  u.style.top=prHeaderH()+'px';u.style.transform='translateY('+(-40+Math.min(1,p/TH)*40)+'px)';
   if(loading)return;
   if(p>=TH){txt.textContent='松开刷新';ico.style.transform='rotate(180deg)';}
   else{txt.textContent='下拉刷新';ico.style.transform='rotate('+(p*3)+'deg)';}
@@ -35,7 +37,7 @@ function setPull(p){
 function spring(){
   var els=setMoveY(0,'translate .4s cubic-bezier(.34,1.4,.64,1)');
   pull=0;
-  if(ui)ui.style.transform='translateY(-60px)';
+  if(ui)ui.style.transform='translateY(-40px)';
   if(clr)clearTimeout(clr);
   clr=setTimeout(function(){for(var i=0;i<els.length;i++)els[i].style.transition='';},460);
 }
@@ -43,8 +45,8 @@ function doRefresh(){
   loading=true;
   if(!document.getElementById('__prkf')){var st=document.createElement('style');st.id='__prkf';st.textContent='@keyframes __prspin{to{transform:rotate(360deg)}}';document.head.appendChild(st);}
   txt.textContent='刷新中…';ico.style.animation='__prspin .7s linear infinite';ico.style.transform='';
-  setMoveY(52,'translate .2s');
-  if(ui)ui.style.transform='translateY(48px)';
+  setMoveY(40,'translate .2s');
+  if(ui)ui.style.transform='translateY(0px)';
   try{sessionStorage.setItem('__prNoAnim','1');}catch(e){}
   setTimeout(function(){location.reload();},450);
 }
@@ -75,7 +77,7 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
     <link rel="preconnect" href="https://esm.sh" crossorigin>
 <link rel="stylesheet" href="../css/header.css">
     <link rel="stylesheet" href="../css/footer.css">
-    <link rel="stylesheet" href="../css/intro.css">
+    <link rel="stylesheet" href="../css/index.css">
 <style>
         * {
             border: 0;
@@ -85,21 +87,7 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
         }
 
         :root {
-            --color-primary: #2d7a2d;
-            --color-bg: #fdfbf7;
-            --color-text: #1a5f1a;
             --color-text-muted: #5a9a5a;
-            --fs-xs: 10px;
-            --fs-sm: 12px;
-            --fs-base: 14px;
-            --fs-md: 16px;
-            --fs-lg: 20px;
-            --fs-xl: 28px;
-            --wheel-max: 600px;
-            --wheel-width: min(90vw, var(--wheel-max));
-            --item-size-min: 70px;
-            --item-size-vw: 15vw;
-            --item-size-max: 100px;
         }
 
         body {
@@ -108,21 +96,52 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
             -webkit-tap-highlight-color: transparent;
         }
 
+        /* ===== 框架：与 works.html / home 一致 =====
+           body(flex column，来自 index.css) -> .main-wrapper(flex:1,min-height:0)
+           -> .container(flex:1,min-height:0,container-type:size) -> 圆盘。
+           header/footer 为 fixed 悬浮层，上下由 --wh-pad-* 预留净空。
+           组件尺寸/间距/字号统一 clamp(MIN, calc(MIN+(100vw-320px)*k), MAX)，
+           k=(MAX-MIN)/110，320→430 线性、430 锁定；431 起桌面档 vw 型 clamp 接管。 */
         .main-wrapper {
-            min-height: 100vh;
-    min-height: 100dvh;
+            --wh-pad-top:    clamp(44px, calc(44px + (100vw - 320px) * 0.018182), 46px);
+            --wh-pad-bottom: 54px;
+            --wh-width:      clamp(288px, calc(288px + (100vw - 320px) * 0.836364), 380px);
+            --wh-item:       clamp(48px, calc(48px + (100vw - 320px) * 0.145455), 64px);
+            --wh-icon-fs:    clamp(25.6px, calc(25.6px + (100vw - 320px) * 0.058182), 32px);
+            --wh-title-fs:   clamp(18px, calc(18px + (100vw - 320px) * 0.036364), 22px);
+            --wh-sub-fs:     clamp(11px, calc(11px + (100vw - 320px) * 0.009091), 12px);
+            --wh-name-fs:    clamp(8px, calc(8px + (100vw - 320px) * 0.009091), 9px);
+            --wh-name-btm:   clamp(-22px, calc(-18px - (100vw - 320px) * 0.036364), -18px);
+            /* 名字标签在图标下方外扩，圆盘被高度压小时需为它预留净空 */
+            --wh-room:       20px;
+
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            padding-top: var(--wh-pad-top);
+            padding-bottom: var(--wh-pad-bottom);
+        }
+
+        /* 容器接住富余高度并居中圆盘；圆盘宽度取 --wh-width 与「可用高度」的较小者，
+           可用高度 = 视口高 - 上下避让（等价于 main-wrapper 的 content 高度），
+           保证 aspect-ratio:1/1 的圆盘在任何宽高下都不撑出可用高度（一屏不滚动）。 */
+        .container {
+            flex: 1;
+            min-height: 0;
+            max-width: none;
+            width: 100%;
+            padding: 0;
+            text-align: center;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding-top: 80px;
-            padding-bottom: 20px;
         }
 
         .game-wheel-section {
             position: relative;
             margin: 0 auto;
-            width: var(--wheel-width);
-            max-width: 600px;
+            width: min(var(--wh-width), calc(100dvh - var(--wh-pad-top) - var(--wh-pad-bottom) - var(--wh-room)));
             aspect-ratio: 1 / 1;
             overflow: visible;
             touch-action: none;
@@ -141,7 +160,7 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
             position: absolute;
             left: 50%;
             top: 50%;
-            width: clamp(var(--item-size-min), var(--item-size-vw), var(--item-size-max));
+            width: var(--wh-item);
             aspect-ratio: 1 / 1;
             transform-origin: 0 0;
             display: grid;
@@ -160,7 +179,7 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
         }
 
         .game-wheel .game-item .icon {
-            font-size: 2.8rem;
+            font-size: var(--wh-icon-fs);
             color: var(--color-primary, #2d7a2d);
             display: flex;
             align-items: center;
@@ -194,10 +213,10 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
 
         .game-wheel .game-item .name {
             position: absolute;
-            bottom: -28px;
+            bottom: var(--wh-name-btm);
             left: 50%;
             transform: translateX(-50%);
-            font-size: var(--fs-xs);
+            font-size: var(--wh-name-fs);
             color: var(--color-text);
             white-space: nowrap;
             font-weight: 600;
@@ -216,79 +235,50 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
         }
 
         .wheel-center h2 {
-            font-size: var(--fs-xl);
+            font-size: var(--wh-title-fs);
             color: var(--color-text);
             margin: 0;
             font-weight: 700;
         }
 
         .wheel-center p {
-            font-size: var(--fs-sm);
+            font-size: var(--wh-sub-fs);
             color: var(--color-text-muted);
             margin-top: 6px;
             font-weight: 500;
         }
 
-        @media (max-width: 768px) {
-            :root {
-                --wheel-width: min(92vw, 380px);
-                --item-size-min: 48px;
-                --item-size-vw: 16vw;
-                --item-size-max: 64px;
-                --fs-xl: 22px;
-                --fs-sm: 11px;
-                --fs-xs: 9px;
-            }
+        /* 431~599 触屏手机：header.css 在这一档已是桌面 60px，顶部避让需同步到 64px */
+        @media (hover: none) and (min-width: 431px) and (max-width: 599px) {
+            .main-wrapper { --wh-pad-top: 64px; }
+        }
 
+        /* ===== 触屏平板 + 电脑端共用桌面一套（vw 型 clamp，430→431 无缝） ===== */
+        @media (hover: none) and (min-width: 600px), (hover: hover) and (min-width: 431px) {
             .main-wrapper {
-                padding-top: 60px;
-                padding-bottom: 24px;
-            }
-
-            .game-wheel-section {
-                margin: 20px auto;
-                max-width: 380px;
-            }
-
-            .game-wheel .game-item .icon {
-                font-size: 2rem;
-            }
-
-            .game-wheel .game-item .name {
-                font-size: var(--fs-xs);
-                bottom: -22px;
-            }
-
-            .wheel-center h2 {
-                font-size: var(--fs-xl);
-            }
-
-            .wheel-center p {
-                font-size: var(--fs-sm);
-                margin-top: 4px;
+                --wh-pad-top:    clamp(64px, 6.1vw, 88px);
+                --wh-width:      clamp(380px, 44vw, 600px);
+                --wh-item:       clamp(64px, 7vw, 100px);
+                --wh-icon-fs:    clamp(32px, 3.1vw, 44.8px);
+                --wh-title-fs:   clamp(22px, 2.6vw, 28px);
+                --wh-sub-fs:     clamp(12px, 1vw, 14px);
+                --wh-name-fs:    clamp(9px, 0.9vw, 10px);
+                --wh-name-btm:   clamp(-28px, -2vw, -22px);
+                --wh-room:       28px;
             }
         }
 
-        @media (max-width: 380px) {
-            :root {
-                --wheel-width: 90vw;
-                --item-size-min: 42px;
-                --item-size-vw: 15vw;
-                --item-size-max: 56px;
-                --fs-xl: 18px;
-            }
-
-            .game-wheel .game-item .icon {
-                font-size: 1.6rem;
-            }
-
-            .game-wheel .game-item .name {
-                bottom: -18px;
-                font-size: 8px;
+        /* 极矮屏：圆盘被高度限制时，名字标签会越过圆盘底压到 footer，收紧图标与名字外扩 */
+        @media (max-height: 560px) {
+            .main-wrapper {
+                --wh-item:     clamp(48px, 6vw, 72px);
+                --wh-icon-fs:  clamp(25.6px, 3vw, 32px);
+                --wh-name-btm: clamp(-18px, -1.2vw, -12px);
+                --wh-name-fs:  clamp(8px, 0.8vw, 9px);
             }
         }
 
-            .game-wheel .game-item .icon svg { width: 1em; height: 1em; }
+        .game-wheel .game-item .icon svg { width: 1em; height: 1em; }
     </style>
     <base target="_blank">
     <link rel="stylesheet" href="../css/loader.css">
@@ -397,7 +387,8 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
                     cy = rect.height / 2;
 
                     const half = Math.min(rect.width, rect.height) / 2;
-                    const isMobile = window.innerWidth <= 768;
+                    // 与 CSS 三档一致：移动端 / 触屏手机用 data-radius-mobile，桌面一套用 data-radius
+                    const isMobile = window.matchMedia('(max-width: 430px), (hover: none) and (max-width: 599px)').matches;
                     const raw = isMobile
                         ? (section.dataset.radiusMobile || '58').toString().trim().toLowerCase()
                         : (section.dataset.radius || '68').toString().trim().toLowerCase();

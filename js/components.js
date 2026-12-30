@@ -106,10 +106,14 @@ async function initComponents() {
             .then(html => {
                 footerContainer.innerHTML = html;
 
-                // footer 点击展开（移动端）
+                // footer 点击展开（仅窄屏；桌面端靠 hover）
                 const footer = footerContainer.querySelector('.site-footer');
                 if (footer) {
                     footer.addEventListener('click', function (e) {
+                        // 点击联系方式或署名链接时正常跳转，不收起 footer
+                        if (e.target.closest && e.target.closest('a')) return;
+                        // 移动端 + 触屏平板走点击展开；电脑端（≥431px 且有 hover）走 CSS 悬停展开
+                        if (!window.matchMedia('(max-width: 430px), (hover: none)').matches) return;
                         this.classList.toggle('expanded');
                     });
                 }

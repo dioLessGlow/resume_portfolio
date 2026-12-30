@@ -62,6 +62,8 @@ body {
     display: flex;
     align-items: center;
     gap: var(--space-sm);
+    /* 锚点兜底：避开 fixed 的 header（桌面 60px） */
+    scroll-margin-top: 72px;
 }
 
 .title-index {
@@ -509,87 +511,7 @@ body {
     margin-bottom: var(--space-xl);
 }
 
-.practice-card {
-    background: rgba(15, 216, 80, 0.05);
-    border: 1px solid rgba(15, 216, 80, 0.15);
-    border-radius: 20px;
-    padding: var(--space-lg);
-    display: flex;
-    gap: var(--space-md);
-    transition: all 0.3s;
-}
-
-.practice-card:hover {
-    border-color: var(--color-primary);
-    transform: translateY(-5px);
-}
-
-.practice-icon {
-    font-size: clamp(28px, 4vw, 36px);
-    flex-shrink: 0;
-}
-
-.practice-content h3 {
-    font-size: var(--fs-base);
-    margin-bottom: var(--space-xs);
-}
-
-.practice-time {
-    font-size: var(--fs-xs);
-    color: var(--color-primary);
-    margin-bottom: var(--space-xs);
-}
-
-.practice-content p {
-    font-size: var(--fs-sm);
-    color: var(--color-text-muted);
-}
-
-/* 自我评价 */
-.self评价-card {
-    background: rgba(15, 216, 80, 0.05);
-    border: 1px solid rgba(15, 216, 80, 0.15);
-    border-radius: 20px;
-    padding: var(--space-xl);
-    text-align: center;
-}
-
-.motto {
-    font-size: var(--fs-lg);
-    font-style: italic;
-    color: var(--color-text);
-    margin-bottom: var(--space-lg);
-    line-height: 1.8;
-}
-
-.self-stats {
-    display: flex;
-    justify-content: center;
-    gap: var(--space-lg);
-    margin-bottom: var(--space-md);
-}
-
-.stat-item {
-    padding: var(--space-xs) var(--space-md);
-    background: rgba(15, 216, 80, 0.15);
-    border-radius: 20px;
-    font-size: var(--fs-sm);
-    color: var(--color-primary);
-}
-
-.self评价-card>p:last-child {
-    font-size: var(--fs-base);
-    color: var(--color-text-muted);
-}
-
 /* 项目描述 */
-.project-desc {
-    font-size: var(--fs-xs);
-    color: var(--color-text-muted);
-    margin-bottom: var(--space-sm);
-    line-height: 1.5;
-}
-
 .muted {
     font-size: var(--fs-xs);
     color: var(--color-text-muted);
@@ -641,26 +563,6 @@ body {
         grid-template-columns: 1fr;
     }
 }
-
-/* 项目颜色变体 */
-#project1 {
-    --c1: 88, 128, 166;
-    --c2: 100, 151, 200;
-}
-
-/* 蓝色 - 信购AI */
-#project2 {
-    --c1: 161, 190, 174;
-    --c2: 163, 190, 161;
-}
-
-/* 绿色 - MES */
-#project3 {
-    --c1: 200, 150, 150;
-    --c2: 220, 180, 180;
-}
-
-/* 粉色 - 岐青乡望 */
 
 /* ===== 技能证书 ===== */
 .certificates-grid {
@@ -791,4 +693,109 @@ body {
     object-fit: cover;
     vertical-align: -0.3em;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+/* ===== 章节快速导航（右侧固定，点击直达六个内容区块） ===== */
+/* 基础 = 移动端：320→430 线性微调，430 后锁定；430 以上换桌面/平板一套 */
+.section-nav {
+    position: fixed;
+    right: clamp(6px, calc(6px + (100vw - 320px) * 0.018182), 8px);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 90;              /* 低于 header/footer(100) 与下拉刷新提示条(99) */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(10px, calc(10px + (100vw - 320px) * 0.018182), 12px);
+    padding: clamp(5px, calc(5px + (100vw - 320px) * 0.009091), 6px);
+    border-radius: 999px;
+    background: rgba(253, 251, 247, 0.82);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    box-shadow: 0 2px 12px rgba(45, 122, 45, 0.12);
+}
+
+.section-nav__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: clamp(14px, calc(14px + (100vw - 320px) * 0.018182), 16px);
+    height: clamp(14px, calc(14px + (100vw - 320px) * 0.018182), 16px);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.section-nav__dot {
+    width: clamp(8px, calc(8px + (100vw - 320px) * 0.018182), 10px);
+    height: clamp(8px, calc(8px + (100vw - 320px) * 0.018182), 10px);
+    border: 2px solid var(--color-primary);
+    border-radius: 50%;
+    background: transparent;
+    transition: background 0.25s, transform 0.25s, box-shadow 0.25s;
+}
+
+.section-nav__item.active .section-nav__dot {
+    background: var(--color-primary);
+    transform: scale(1.15);
+    box-shadow: 0 0 0 3px rgba(45, 122, 45, 0.15);
+}
+
+/* 移动端不显示文字标签，只保留圆点（点击即可跳转） */
+.section-nav__label { display: none; }
+
+/* ===== 触屏平板 / 电脑端：圆点放大 + 浮出文字标签 ===== */
+@media (hover: none) and (min-width: 600px), (hover: hover) and (min-width: 431px) {
+    .section-nav {
+        right: 24px;
+        gap: 14px;
+        padding: 8px;
+    }
+    .section-nav__item { width: 18px; height: 18px; }
+    .section-nav__dot  { width: 10px; height: 10px; }
+
+    .section-nav__label {
+        display: block;
+        position: absolute;
+        right: calc(100% + 14px);
+        top: 50%;
+        transform: translate(6px, -50%);
+        white-space: nowrap;
+        font-size: 12px;
+        line-height: 1.4;
+        color: #fff;
+        background: rgba(45, 122, 45, 0.92);
+        padding: 3px 10px;
+        border-radius: 6px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s, transform 0.2s;
+    }
+}
+
+/* 电脑端：鼠标悬停显示标签 */
+@media (hover: hover) and (min-width: 431px) {
+    .section-nav__item:hover .section-nav__label { opacity: 1; transform: translate(0, -50%); }
+}
+
+/* 触屏平板：无 hover，让当前区块的标签常显 */
+@media (hover: none) and (min-width: 600px) {
+    .section-nav__item.active .section-nav__label { opacity: 1; transform: translate(0, -50%); }
+}
+
+/* ===== 手机端：默认淡出不挡内容，滚动时才半透明浮现 ===== */
+@media (max-width: 430px), (hover: none) and (max-width: 599px) {
+    .section-nav {
+        background: rgba(253, 251, 247, 0.32);   /* 更透，内容可透出 */
+        backdrop-filter: blur(2px);
+        -webkit-backdrop-filter: blur(2px);
+        box-shadow: none;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.28s ease;
+    }
+    .section-nav.is-visible {
+        opacity: 0.68;
+        pointer-events: auto;
+    }
 }

@@ -23,7 +23,6 @@ html {
     width: 100%;
     background: rgba(200, 230, 201, 0.95);
     backdrop-filter: blur(20px);
-    border-bottom: 1px solid rgba(15, 216, 80, 0.3);
     z-index: 100;
     padding: clamp(0px, 2vw, 5px) 0;
 }
@@ -31,7 +30,8 @@ html {
 .header-inner {
     max-width: 1200px;
     margin: 0 auto;
-    padding: 0 clamp(12px, 3vw, 20px);
+    /* 320px→12px、430px→20px 线性微调（系数 8/110），≥430px 锁定 20px，与桌面无缝衔接 */
+    padding: 0 clamp(12px, calc(12px + (100vw - 320px) * 0.072727), 20px);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -257,33 +257,9 @@ html {
     margin-bottom: -2px;
 }
 
-@media (max-width: 480px) {
-    .logo {
-        font-size: clamp(16px, 5vw, 20px);
-    }
-    
-    .chen-wrapper {
-        width: 32px;
-        height: 32px;
-    }
-    
-    .chen-char {
-        transform: scale(0.16);
-    }
-    
-    .header-nav {
-        gap: clamp(6px, 2vw, 12px);
-    }
-    
-    .nav-link {
-        padding: var(--space-xs) clamp(6px, 2vw, 12px);
-        font-size: clamp(10px, 3vw, 12px);
-    }
-}
-
 .header-nav { 
     display: flex; 
-    gap: clamp(10px, 2vw, 30px); 
+    gap: clamp(12px, 2vw, 30px); 
 }
 
 .nav-link {
@@ -300,4 +276,38 @@ html {
 .nav-link:hover, .nav-link.active {
     background: white;
     color: var(--color-primary);
+}
+
+/* 三档适配：移动端走本块；触屏平板（≥600px 且无 hover）与电脑端（≥431px 且有 hover）共用桌面基础规则
+   本块必须放在 .nav-link / .header-nav 基础规则之后，否则同特异度会被覆盖 */
+@media (max-width: 430px) {
+    /* 上下外间距：320px→4px、430px→5px 线性微调，与桌面 5px 无缝衔接；高度仍由内容撑开 */
+    .site-header {
+        padding: clamp(4px, calc(4px + (100vw - 320px) * 0.00909), 5px) 0;
+    }
+    
+    .logo {
+        font-size: clamp(16px, 5vw, 20px);
+    }
+    
+    .chen-wrapper {
+        width: 32px;
+        height: 32px;
+    }
+    
+    .chen-char {
+        transform: scale(0.16);
+    }
+    
+    .header-nav {
+        /* 导航项间隔：320px→6px、430px→12px 线性微调（系数 6/110），≥430px 锁定 12px */
+        gap: clamp(6px, calc(6px + (100vw - 320px) * 0.054545), 12px);
+    }
+    
+    .nav-link {
+        /* 胶囊内间距：上下 320px→3px、430px→4px；左右 320px→6px、430px→12px（系数 6/110） */
+        padding: clamp(3px, calc(3px + (100vw - 320px) * 0.00909), 8px) clamp(6px, calc(6px + (100vw - 320px) * 0.054545), 12px);
+        /* 320px→10px、430px→12px 线性连续微调（系数 2/110），与桌面 ≥431px 的 12px 无缝衔接 */
+        font-size: clamp(10px, calc(10px + (100vw - 320px) * 0.01818), 12px);
+    }
 }

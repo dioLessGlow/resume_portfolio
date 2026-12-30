@@ -5,14 +5,16 @@
 try{if(sessionStorage.getItem('__prNoAnim')==='1'){sessionStorage.removeItem('__prNoAnim');document.documentElement.setAttribute('data-pr-noanim','1');}}catch(e){}
 if(document.documentElement.getAttribute('data-pr-noanim')==='1'){try{if(history.scrollRestoration)history.scrollRestoration='manual';window.addEventListener('load',function(){window.scrollTo(0,0);});document.addEventListener('DOMContentLoaded',function(){window.scrollTo(0,0);});}catch(e){}var __st=document.createElement('style');__st.textContent='html[data-pr-noanim] .welcome-text,html[data-pr-noanim] .welcome-text::after,html[data-pr-noanim] .sub-text,html[data-pr-noanim] .hint{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}html[data-pr-noanim] .welcome-text::after{width:clamp(100px,20vw,200px)!important}html[data-pr-noanim] .loader{display:none!important}@keyframes __prBounceIn{0%{opacity:0;transform:translateY(42px) scale(.985)}100%{opacity:1;transform:translateY(0) scale(1)}}html[data-pr-noanim] .pr-bounce{animation:__prBounceIn .62s cubic-bezier(.34,1.42,.64,1) backwards}';document.head.appendChild(__st);document.addEventListener('DOMContentLoaded',function(){try{var SL='body>:not(#loader-container):not(#header-container):not(#footer-container):not(#back-loader):not(script):not(style)';var els=document.querySelectorAll(SL);for(var i=0;i<els.length;i++){var el=els[i];if(getComputedStyle(el).position==='fixed')continue;var d=el.querySelectorAll('*'),bad=false;for(var j=0;j<d.length;j++){if(getComputedStyle(d[j]).position==='fixed'){bad=true;break;}}if(!bad)el.className+=' pr-bounce';}}catch(e){}});}
 var sy=0,sx=0,dragging=false,pull=0,clr=null,ui=null,ico=null,txt=null,loading=false;
-var MAX=90,TH=56;
+var MAX=64,TH=42;
+// 提示条从 header 下沿拉出：取当前 header 实际高度（无 header 的页面为 0）
+function prHeaderH(){var h=document.querySelector('.site-header');return h?Math.round(h.getBoundingClientRect().height):0;}
 function body(){return document.body;}
 var SEL='body>:not(#loader-container):not(#header-container):not(#footer-container):not(#back-loader):not(script):not(style)';function movers(){return document.querySelectorAll(SEL);}var prFx=null;function prScan(){prFx=[];var a=movers();for(var i=0;i<a.length;i++){var f=false,d=a[i].querySelectorAll('*');for(var j=0;j<d.length;j++){if(getComputedStyle(d[j]).position==='fixed'){f=true;break;}}prFx.push(f);}}function setMoveY(p,trans){var els=movers();if(prFx===null)prScan();for(var i=0;i<els.length;i++){if(getComputedStyle(els[i]).position==='fixed'||prFx[i])continue;els[i].style.transition=trans||'none';els[i].style.translate=p?('0 '+p+'px'):'';}return els;}
 function ensureUI(){
   if(ui)return ui;
   var b=body();if(!b)return null;
   ui=document.createElement('div');
-  ui.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;gap:8px;height:52px;transform:translateY(-60px);color:#2f7d32;font:14px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;pointer-events:none;';
+  ui.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;display:flex;align-items:center;justify-content:center;gap:8px;height:40px;transform:translateY(-40px);color:#2f7d32;font:14px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;pointer-events:none;';
   ico=document.createElement('span');
   ico.style.cssText='display:inline-block;width:18px;height:18px;box-sizing:border-box;border:2px solid #2f7d32;border-top-color:transparent;border-radius:50%;';
   txt=document.createElement('span');txt.textContent='下拉刷新';
@@ -22,7 +24,7 @@ function ensureUI(){
 }
 function setUI(p){
   var u=ensureUI();if(!u)return;
-  u.style.transform='translateY('+(p-56)+'px)';
+  u.style.top=prHeaderH()+'px';u.style.transform='translateY('+(-40+Math.min(1,p/TH)*40)+'px)';
   if(loading)return;
   if(p>=TH){txt.textContent='松开刷新';ico.style.transform='rotate(180deg)';}
   else{txt.textContent='下拉刷新';ico.style.transform='rotate('+(p*3)+'deg)';}
@@ -34,7 +36,7 @@ function setPull(p){
 function spring(){
   var els=setMoveY(0,'translate .4s cubic-bezier(.34,1.4,.64,1)');
   pull=0;
-  if(ui)ui.style.transform='translateY(-60px)';
+  if(ui)ui.style.transform='translateY(-40px)';
   if(clr)clearTimeout(clr);
   clr=setTimeout(function(){for(var i=0;i<els.length;i++)els[i].style.transition='';},460);
 }
@@ -42,8 +44,8 @@ function doRefresh(){
   loading=true;
   if(!document.getElementById('__prkf')){var st=document.createElement('style');st.id='__prkf';st.textContent='@keyframes __prspin{to{transform:rotate(360deg)}}';document.head.appendChild(st);}
   txt.textContent='刷新中…';ico.style.animation='__prspin .7s linear infinite';ico.style.transform='';
-  setMoveY(52,'translate .2s');
-  if(ui)ui.style.transform='translateY(48px)';
+  setMoveY(40,'translate .2s');
+  if(ui)ui.style.transform='translateY(0px)';
   try{sessionStorage.setItem('__prNoAnim','1');}catch(e){}
   setTimeout(function(){location.reload();},450);
 }
@@ -82,7 +84,7 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
     <div class="main-wrapper">
         <div class="container">
             <!-- 01. 教育背景 -->
-            <h2 class="section-title"><span class="title-index">01.</span> 教育背景</h2>
+            <h2 class="section-title" id="sec-edu"><span class="title-index">01.</span> 教育背景</h2>
             <div class="about-grid">
                 <div class="about-text">
                     <div class="edu-list">
@@ -102,7 +104,7 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
             </div>
 
             <!-- 02. 专业技能 -->
-            <h2 class="section-title"><span class="title-index">02.</span> 专业技能</h2>
+            <h2 class="section-title" id="sec-skills"><span class="title-index">02.</span> 专业技能</h2>
             
             <!-- 精通 -->
             <div class="skill-level">
@@ -165,7 +167,7 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
             </div>
 
             <!-- 03. 项目经验 -->
-            <h2 class="section-title"><span class="title-index">03.</span> 项目经验</h2>
+            <h2 class="section-title" id="sec-projects"><span class="title-index">03.</span> 项目经验</h2>
             <div class="projects-grid">
 <article class="project-card">
                     <div class="project-image dual"><img class="logo-img" src="images/projects/jiaowu-logo.webp" alt="教务百事通logo" loading="lazy"><img class="dash-img" src="images/projects/jiaowu-2.jpg" alt="教务百事通数据看板" loading="lazy"></div>
@@ -220,7 +222,7 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
             </div>
 
             <!-- 04. 荣誉奖励 -->
-            <h2 class="section-title"><span class="title-index">04.</span> 荣誉奖励</h2>
+            <h2 class="section-title" id="sec-awards"><span class="title-index">04.</span> 荣誉奖励</h2>
             <div class="awards-section">
                 <div class="award-year-group">
                     <h3 class="year-title">大三 (2026)</h3>
@@ -350,8 +352,8 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
                     </div>
                 </div>
             </div>
-            <!-- 04.5 技能证书 -->
-            <h2 class="section-title"><span class="title-index">04.</span> 技能证书</h2>
+            <!-- 05. 技能证书 -->
+            <h2 class="section-title" id="sec-certs"><span class="title-index">05.</span> 技能证书</h2>
             <div class="certificates-grid">
                 <div class="cert-card">
                     <span class="cert-icon"><svg class="emoji-svg" width="1.12em" height="1.12em" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36"><path fill="#AAB8C2" d="M14 0C8.477 0 4 4.477 4 10v10h4V10a6 6 0 0 1 12 0v10h4V10c0-5.523-4.477-10-10-10Z"/><path fill="#FFAC33" d="M28 32a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v14Z"/><path fill="#C1694F" d="M35 9a9 9 0 0 0-9-9 9 9 0 0 0-9 9c0 3.917 2.507 7.24 6 8.477V33.5a2.5 2.5 0 0 0 4.95.49c.018.001.032.01.05.01a1 1 0 0 0 1-1v-1a1 1 0 0 0-1-1v-1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1v-2.277A1.99 1.99 0 0 0 29 22v-4.523c3.493-1.236 6-4.559 6-8.477Zm-9-7a2 2 0 1 1-.001 4.001A2 2 0 0 1 26 2Z"/></svg></span>
@@ -369,8 +371,8 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
                 </div>
             </div>
 
-            <!-- 05. 实践经历 -->
-            <h2 class="section-title"><span class="title-index">05.</span> 实践经历</h2>
+            <!-- 06. 实践经历 -->
+            <h2 class="section-title" id="sec-practice"><span class="title-index">06.</span> 实践经历</h2>
             <div class="practice-grid">
                 <div class="practice-card">
                     <span class="practice-icon"><img src="images/qishi-youth-logo.webp" alt="岐石青年大学生联合会" class="logo-badge"></span>
@@ -397,6 +399,16 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
     </div>
 
     <div id="footer-container"></div>
+
+    <!-- 章节快速导航：点击直达六个内容区块中的任意一个 -->
+    <nav class="section-nav" aria-label="章节快速导航">
+        <a class="section-nav__item" href="#sec-edu"      data-target="sec-edu"      aria-label="01 教育背景" title="01 教育背景"><span class="section-nav__dot"></span><span class="section-nav__label">教育背景</span></a>
+        <a class="section-nav__item" href="#sec-skills"   data-target="sec-skills"   aria-label="02 专业技能" title="02 专业技能"><span class="section-nav__dot"></span><span class="section-nav__label">专业技能</span></a>
+        <a class="section-nav__item" href="#sec-projects" data-target="sec-projects" aria-label="03 项目经验" title="03 项目经验"><span class="section-nav__dot"></span><span class="section-nav__label">项目经验</span></a>
+        <a class="section-nav__item" href="#sec-awards"   data-target="sec-awards"   aria-label="04 荣誉奖励" title="04 荣誉奖励"><span class="section-nav__dot"></span><span class="section-nav__label">荣誉奖励</span></a>
+        <a class="section-nav__item" href="#sec-certs"    data-target="sec-certs"    aria-label="05 技能证书" title="05 技能证书"><span class="section-nav__dot"></span><span class="section-nav__label">技能证书</span></a>
+        <a class="section-nav__item" href="#sec-practice" data-target="sec-practice" aria-label="06 实践经历" title="06 实践经历"><span class="section-nav__dot"></span><span class="section-nav__label">实践经历</span></a>
+    </nav>
 
     <script src="js/lightbox-arrows.js" defer></script>
     <script type="module" src="js/components.js"></script>
@@ -518,6 +530,83 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
                 if (e.key === 'ArrowRight') step('next');
                 if (e.key === 'ArrowLeft') step('prev');
             });
+        })();
+
+        // ===== 章节快速导航：点击直达任意区块 + 滚动时高亮当前区块 =====
+        (function () {
+            const links = Array.from(document.querySelectorAll('.section-nav__item'));
+            if (!links.length) return;
+            const sections = links.map(a => document.getElementById(a.dataset.target));
+            // header 是 fixed 且异步注入，跳转时按实际高度避让
+            const headerH = () => {
+                const h = document.querySelector('.site-header');
+                return h ? h.getBoundingClientRect().height : 0;
+            };
+            const setActive = i => links.forEach((a, j) => a.classList.toggle('active', i === j));
+            let clickedIdx = -1;                   // 点击跳转的目标，滚动到页尾时优先保持
+
+            // 手机端：静止时淡出不挡内容，滚动时半透明浮现，停手约 0.9s 后再次淡出
+            const nav = document.querySelector('.section-nav');
+            const mobileNav = () => window.matchMedia('(max-width: 430px), (hover: none) and (max-width: 599px)').matches;
+            let navTimer = null;
+            function revealNav() {
+                if (!mobileNav()) { nav.classList.remove('is-visible'); return; }
+                nav.classList.add('is-visible');
+                clearTimeout(navTimer);
+                navTimer = setTimeout(() => nav.classList.remove('is-visible'), 900);
+            }
+
+            links.forEach((a, i) => {
+                a.addEventListener('click', e => {
+                    const el = sections[i];
+                    if (!el) return;                 // 无 JS 兜底：交给 href 锚点
+                    e.preventDefault();
+                    clickedIdx = i;
+                    const top = el.getBoundingClientRect().top + window.scrollY - headerH() - 12;
+                    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+                    setActive(i);
+                });
+            });
+
+            // 用户自己滚动/按键时交还给「按位置高亮」
+            const clearClick = () => { clickedIdx = -1; };
+            window.addEventListener('wheel', clearClick, { passive: true });
+            window.addEventListener('touchstart', clearClick, { passive: true });
+            window.addEventListener('keydown', e => {
+                if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Home', 'End'].includes(e.key)) clearClick();
+            });
+
+            let ticking = false;
+            function update() {
+                ticking = false;
+                const line = headerH() + 24;        // header 下沿再下探一点，避免标题刚露头就切换
+                let cur = 0;
+                sections.forEach((el, i) => {
+                    if (el && el.getBoundingClientRect().top <= line) cur = i;
+                });
+                // 滚到页面底部时默认高亮最后一个区块
+                if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+                    cur = sections.length - 1;
+                }
+                // 但刚点击过的区块若已进入视口，优先保持点击项（页尾区块无法顶到 header 下沿）；
+                // 滚动途中目标还在视口下方时不清除，等用户手动滚动才交还位置判断
+                if (clickedIdx >= 0) {
+                    const el = sections[clickedIdx];
+                    const t = el ? el.getBoundingClientRect().top : Infinity;
+                    if (t >= line - 60 && t < window.innerHeight) cur = clickedIdx;
+                }
+                setActive(cur);
+            }
+            window.addEventListener('scroll', () => {
+                revealNav();
+                if (!ticking) { ticking = true; requestAnimationFrame(update); }
+            }, { passive: true });
+            window.addEventListener('resize', () => {
+                if (!mobileNav()) { clearTimeout(navTimer); nav.classList.remove('is-visible'); }
+                update();
+            }, { passive: true });
+            window.addEventListener('load', update);
+            update();
         })();
     </script>
 </body>

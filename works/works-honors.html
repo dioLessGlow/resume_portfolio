@@ -6,14 +6,16 @@
 try{if(sessionStorage.getItem('__prNoAnim')==='1'){sessionStorage.removeItem('__prNoAnim');document.documentElement.setAttribute('data-pr-noanim','1');}}catch(e){}
 if(document.documentElement.getAttribute('data-pr-noanim')==='1'){try{if(history.scrollRestoration)history.scrollRestoration='manual';window.addEventListener('load',function(){window.scrollTo(0,0);});document.addEventListener('DOMContentLoaded',function(){window.scrollTo(0,0);});}catch(e){}var __st=document.createElement('style');__st.textContent='html[data-pr-noanim] .welcome-text,html[data-pr-noanim] .welcome-text::after,html[data-pr-noanim] .sub-text,html[data-pr-noanim] .hint{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}html[data-pr-noanim] .welcome-text::after{width:clamp(100px,20vw,200px)!important}html[data-pr-noanim] .loader{display:none!important}@keyframes __prBounceIn{0%{opacity:0;transform:translateY(42px) scale(.985)}100%{opacity:1;transform:translateY(0) scale(1)}}html[data-pr-noanim] .pr-bounce{animation:__prBounceIn .62s cubic-bezier(.34,1.42,.64,1) backwards}';document.head.appendChild(__st);document.addEventListener('DOMContentLoaded',function(){try{var SL='body>:not(#loader-container):not(#header-container):not(#footer-container):not(#back-loader):not(script):not(style)';var els=document.querySelectorAll(SL);for(var i=0;i<els.length;i++){var el=els[i];if(getComputedStyle(el).position==='fixed')continue;var d=el.querySelectorAll('*'),bad=false;for(var j=0;j<d.length;j++){if(getComputedStyle(d[j]).position==='fixed'){bad=true;break;}}if(!bad)el.className+=' pr-bounce';}}catch(e){}});}
 var sy=0,sx=0,dragging=false,pull=0,clr=null,ui=null,ico=null,txt=null,loading=false;
-var MAX=90,TH=56;
+var MAX=64,TH=42;
+// 提示条从 header 下沿拉出：取当前 header 实际高度（无 header 的页面为 0）
+function prHeaderH(){var h=document.querySelector('.site-header');return h?Math.round(h.getBoundingClientRect().height):0;}
 function body(){return document.body;}
 var SEL='body>:not(#loader-container):not(#header-container):not(#footer-container):not(#back-loader):not(script):not(style)';function movers(){return document.querySelectorAll(SEL);}var prFx=null;function prScan(){prFx=[];var a=movers();for(var i=0;i<a.length;i++){var f=false,d=a[i].querySelectorAll('*');for(var j=0;j<d.length;j++){if(getComputedStyle(d[j]).position==='fixed'){f=true;break;}}prFx.push(f);}}function setMoveY(p,trans){var els=movers();if(prFx===null)prScan();for(var i=0;i<els.length;i++){if(getComputedStyle(els[i]).position==='fixed'||prFx[i])continue;els[i].style.transition=trans||'none';els[i].style.translate=p?('0 '+p+'px'):'';}return els;}
 function ensureUI(){
   if(ui)return ui;
   var b=body();if(!b)return null;
   ui=document.createElement('div');
-  ui.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;gap:8px;height:52px;transform:translateY(-60px);color:#2f7d32;font:14px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;pointer-events:none;';
+  ui.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;display:flex;align-items:center;justify-content:center;gap:8px;height:40px;transform:translateY(-40px);color:#2f7d32;font:14px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;pointer-events:none;';
   ico=document.createElement('span');
   ico.style.cssText='display:inline-block;width:18px;height:18px;box-sizing:border-box;border:2px solid #2f7d32;border-top-color:transparent;border-radius:50%;';
   txt=document.createElement('span');txt.textContent='下拉刷新';
@@ -23,7 +25,7 @@ function ensureUI(){
 }
 function setUI(p){
   var u=ensureUI();if(!u)return;
-  u.style.transform='translateY('+(p-56)+'px)';
+  u.style.top=prHeaderH()+'px';u.style.transform='translateY('+(-40+Math.min(1,p/TH)*40)+'px)';
   if(loading)return;
   if(p>=TH){txt.textContent='松开刷新';ico.style.transform='rotate(180deg)';}
   else{txt.textContent='下拉刷新';ico.style.transform='rotate('+(p*3)+'deg)';}
@@ -35,7 +37,7 @@ function setPull(p){
 function spring(){
   var els=setMoveY(0,'translate .4s cubic-bezier(.34,1.4,.64,1)');
   pull=0;
-  if(ui)ui.style.transform='translateY(-60px)';
+  if(ui)ui.style.transform='translateY(-40px)';
   if(clr)clearTimeout(clr);
   clr=setTimeout(function(){for(var i=0;i<els.length;i++)els[i].style.transition='';},460);
 }
@@ -43,8 +45,8 @@ function doRefresh(){
   loading=true;
   if(!document.getElementById('__prkf')){var st=document.createElement('style');st.id='__prkf';st.textContent='@keyframes __prspin{to{transform:rotate(360deg)}}';document.head.appendChild(st);}
   txt.textContent='刷新中…';ico.style.animation='__prspin .7s linear infinite';ico.style.transform='';
-  setMoveY(52,'translate .2s');
-  if(ui)ui.style.transform='translateY(48px)';
+  setMoveY(40,'translate .2s');
+  if(ui)ui.style.transform='translateY(0px)';
   try{sessionStorage.setItem('__prNoAnim','1');}catch(e){}
   setTimeout(function(){location.reload();},450);
 }
@@ -72,7 +74,13 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
     <title>陈少辉 | 荣誉墙</title>
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
     <!-- 手写体自托管：原先走 fonts.bunny.net 外链，国内网络连接被重置导致
-         字体回退；本地 woff2 仅 17.5KB，随站内其它字体一起走同源缓存 -->
+         字体回退；本地 woff2 仅 17.5KB，随站内其它字体一起走同源缓存。
+         另补站酷快乐体的「拉丁分片」（5.3KB）：loader.css 的 .csh-text 首选
+         'ZCOOL KuaiLe'，但本页为保首图 LCP 不引入整份 fonts.css（96 个中文分片），
+         导致返回转场遮罩的 C/S/H 回退成系统无衬线粗体。这里只挂覆盖 U+0000-00FF
+         的 latin 分片，C/S/H 三个字母即可正确显示；unicode-range 保证中文仍走
+         系统字体栈。且 #back-loader 默认 hidden、logo 为纯 CSS 图案，该字体
+         不会在首屏下载，只在点击返回时才请求，不与 LCP 主图抢带宽。 -->
     <style>
         @font-face {
             font-family: 'Just Me Again Down Here';
@@ -81,10 +89,21 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
             font-display: swap;
             src: url('../fonts/just-me-again-down-here-latin-400-normal.woff2') format('woff2');
         }
+
+        @font-face {
+            font-family: 'ZCOOL KuaiLe';
+            font-style: normal;
+            font-weight: 400;
+            font-display: swap;
+            src: url('../fonts/files/zcool-kuaile-latin-400-normal.woff2') format('woff2');
+            unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+                           U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+                           U+2212, U+2215, U+FEFF, U+FFFD;
+        }
     </style>
     <link rel="stylesheet" href="../css/header.css">
     <link rel="stylesheet" href="../css/footer.css">
-    <link rel="stylesheet" href="../css/intro.css">
+    <link rel="stylesheet" href="../css/index.css">
     <!-- 只预热首屏 LCP 主图（中间卡 11.webp），独占带宽最快出图。
          此前误预热 1/2/3（与主图错位，LCP 10s+）；预热 3 张又因 7/8 抢带宽致 8s 波动。
          其余一律交给 loading="lazy" 按需加载。 -->
@@ -133,7 +152,7 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
                 --card-border-radius: 14px;
                 /* 优先使用 sibling-count()，回退到硬编码 */
                 --cards: sibling-count();
-                --card-width: max(220px, 22vw);
+                --card-width: var(--ho-card-w);
                 --card-height: calc(var(--card-width) * 2 / 3);
                 /* 半径足够大，防止卡片重叠 */
                 --radius: calc(var(--card-width) * var(--cards) / (2 * 3.1416));
@@ -144,7 +163,7 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
                 height: calc(var(--radius) * 2);
 
                 /* 圆心定位：使顶部卡片可见 */
-                top: calc(50% + var(--radius) + var(--card-height) * 2.5);
+                top: calc(50% + var(--radius) + var(--card-height) * var(--ho-focus-shift));
                 left: 50%;
                 transform-origin: center center;
                 /* offset-path: circle() 的 0% 在 3 点钟方向，而视觉焦点在 12 点钟，
@@ -202,7 +221,7 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
                 left: 1rem;
                 opacity: var(--caption-opacity);
                 translate: 0 var(--caption-y);
-                font-size: clamp(1rem, 2vw + 0.045rem, 1.6rem);
+                font-size: var(--ho-cap-fs);
                 z-index: -1;
                 transition: opacity 300ms ease-in-out, translate 300ms ease-in-out;
                 color: var(--color-text);
@@ -231,12 +250,12 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
         @layer mouse {
             .mouse {
                 position: fixed;
-                bottom: 3rem;
+                bottom: var(--ho-mouse-bottom);
                 left: 50%;
                 translate: -50% 0;
                 display: none;
-                width: 50px;
-                height: 50px;
+                width: var(--ho-mouse-size);
+                height: var(--ho-mouse-size);
                 opacity: 1;
                 color: var(--color-primary);
 
@@ -312,7 +331,7 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
             /* 顶部打字效果 */
             .typing-header {
                 position: fixed;
-                top: 120px;
+                top: calc(var(--ho-pad-top) + var(--ho-title-gap));
                 left: 50%;
                 transform: translateX(-50%);
                 z-index: 100;
@@ -321,7 +340,7 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
             }
 
             .typing-title {
-                font-size: 24px;
+                font-size: var(--ho-title-fs);
                 letter-spacing: 3px;
                 color: var(--color-primary);
                 text-transform: uppercase;
@@ -349,7 +368,7 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
             }
 
             .typing-subtitle {
-                font-size: 16px;
+                font-size: var(--ho-sub-fs);
                 color: var(--color-text-muted);
                 margin-top: 8px;
                 min-height: 20px;
@@ -368,10 +387,10 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
             /* 底部提示文字 */
             .scroll-hint-text {
                 position: fixed;
-                bottom: 112px;
+                bottom: var(--ho-hint-bottom);
                 left: 50%;
                 transform: translateX(-50%);
-                font-size: 12px;
+                font-size: var(--ho-hint-fs);
                 color: var(--color-text-muted);
                 opacity: 0.7;
                 z-index: 100;
@@ -395,7 +414,7 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
             /* 页码指示器：当前第几张 / 共几张 */
             .page-count {
                 position: fixed;
-                bottom: 180px;
+                bottom: var(--ho-page-bottom);
                 left: 50%;
                 transform: translateX(-50%);
                 display: flex;
@@ -409,7 +428,7 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
             }
 
             .page-count .cur {
-                font-size: 16px;
+                font-size: var(--ho-page-cur-fs);
                 font-weight: 700;
                 font-variant-numeric: tabular-nums;
                 appearance: none;
@@ -431,7 +450,7 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
 
             .page-count .cur-input {
                 width: 44px;
-                font-size: 16px;
+                font-size: var(--ho-page-cur-fs);
                 font-weight: 700;
                 font-variant-numeric: tabular-nums;
                 text-align: center;
@@ -457,7 +476,7 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
 
             .page-count .sep,
             .page-count .total {
-                font-size: 12px;
+                font-size: var(--ho-page-sep-fs);
                 opacity: 0.6;
                 font-variant-numeric: tabular-nums;
             }
@@ -467,7 +486,7 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
                 body::before {
                     content: "您的浏览器不支持滚动驱动动画，请使用 Chrome 115+ 或 Edge 115+";
                     position: fixed;
-                    top: 80px;
+                    top: calc(var(--ho-pad-top) + 12px);
                     left: 50%;
                     translate: -50% 0;
                     font-size: 13px;
@@ -477,36 +496,6 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
                     border-radius: 8px;
                     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
                     z-index: 1000;
-                }
-            }
-
-            /* 移动端适配 */
-            @media screen and (max-width: 768px) {
-                .wrapper {
-                    --card-width: max(160px, 40vw);
-                    top: calc(50% + var(--radius) + var(--card-height) * 2);
-                }
-
-                .wrapper>div::after {
-                    font-size: 14px;
-                    left: 0.5rem;
-                }
-
-                .honor-header {
-                    padding: 12px 16px;
-                }
-
-                .honor-header .label {
-                    font-size: 10px;
-                }
-
-                .scroll-hint-text {
-                    font-size: 11px;
-                    bottom: 100px;
-                }
-
-                .page-count {
-                    bottom: 166px;
                 }
             }
 
@@ -533,7 +522,7 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: clamp(56px, 9vh, 90px) clamp(16px, 7vw, 88px);
+            padding: var(--ho-lb-pt) clamp(16px, 7vw, 88px) var(--ho-lb-pb);
             background: rgba(14, 18, 12, .94);
             -webkit-backdrop-filter: blur(10px);
             backdrop-filter: blur(10px);
@@ -685,9 +674,9 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
 
         /* 手机竖屏：证书是横版，左右按钮会压在图边上，
            所以把切换按钮移到图下方居中；计数器保持在底部，与其它页统一 */
-        @media (max-width: 640px) {
+        @media (max-width: 430px), (hover: none) and (max-width: 599px) {
             .honor-lb {
-                padding: 76px 14px 120px;
+                padding: var(--ho-lb-pt) 14px var(--ho-lb-pb);
             }
 
             .honor-lb__img {
@@ -697,8 +686,103 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
         }
     </style>
 
+    <style>
+        /* ==================================================================
+           works-honors 响应式变量：方法对齐 home / works / works-design
+           三档：
+             ① 移动端  (max-width:430px), (hover:none) and (max-width:599px)
+                        —— clamp(MIN, calc(MIN+(100vw-320px)*k), MAX)，k=(MAX-MIN)/110，
+                           320→430 线性、430 锁定；
+             ② 触屏平板 + 电脑端 (hover:none) and (min-width:600px), (hover:hover) and (min-width:431px)
+                        —— vw 型 clamp（430→431 无缝）；
+             ③ 431~599 触屏手机顶部避让 64px（header.css 在这一档已是 60px）。
+           每项再取 min(..., calc(--ho-budget * 系数))，
+           --ho-budget = 100dvh - 上下避让；矮屏按可用高度等比收紧，
+           避免圆环焦点卡与标题/页码/提示/鼠标图标相互压叠。
 
-    <base target="_blank">
+           本页是「滚动驱动的 3D 圆环画廊」：.scroll-body 400svh 撑出滚动进度，
+           animation-timeline: scroll() 驱动 --rotate，JS 从 body 取滚动量算页码与标题。
+           因此不能像其它页那样把 html/body 锁成一屏；这里只统一
+           「fixed header/footer 避让 + 组件尺寸三档 clamp」的方法，架构与 JS 全部保留。
+
+           变量定义在 unlayered 层（优先级最高），确保 @layer demo 内的 .wrapper
+           引用时能取到三档值，不再出现旧版「base 层媒体查询压不过 demo 层」的失效。
+           ================================================================== */
+        /* index.css 的 body 是 flex column（其它页的一屏框架）；本页需要 body 内
+           400svh 自然滚动来驱动圆环，flex-shrink 会把进度条压回一屏 → 还原成 block。
+           关键：body 必须是「滚动容器」本身（height:100dvh + overflow-y:auto），
+           这样 .scroll-body 的 animation-timeline: scroll(nearest block) 才能找到它；
+           若让 html 滚动，nearest 找不到 body，--rotate 恒为 0，圆盘不再转、标题错张。
+           下拉刷新 v2 与 JS 的 scrollMetrics() 都是按「html 锁一屏、内容在 body 内滚动」设计的。
+           同时恢复本页原有的字体栈，避免 index.css 的 'Space Grotesk' 覆盖中文样式。 */
+        body {
+            display: block;
+            height: 100dvh;
+            overflow-y: auto;
+            font-family: 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+        }
+
+        :root {
+            --ho-pad-top:      clamp(44px, calc(44px + (100vw - 320px) * 0.018182), 46px);
+            --ho-pad-bottom:   54px;
+            --ho-budget:       calc(100dvh - var(--ho-pad-top) - var(--ho-pad-bottom));
+
+            --ho-card-w:       min(clamp(180px, calc(180px + (100vw - 320px) * 0.363636), 220px), calc(var(--ho-budget) * 0.45));
+            --ho-focus-shift:  2.5;
+
+            --ho-title-gap:    min(clamp(64px, calc(64px + (100vw - 320px) * 0.109091), 76px), calc(var(--ho-budget) * 0.11));
+            --ho-title-fs:     min(clamp(20px, calc(20px + (100vw - 320px) * 0.036364), 24px), calc(var(--ho-budget) * 0.04));
+            --ho-sub-fs:       min(clamp(13px, calc(13px + (100vw - 320px) * 0.027273), 16px), calc(var(--ho-budget) * 0.026));
+            --ho-cap-fs:       min(clamp(14px, calc(14px + (100vw - 320px) * 0.036364), 18px), calc(var(--ho-budget) * 0.03));
+
+            --ho-hint-fs:      min(clamp(11px, calc(11px + (100vw - 320px) * 0.018182), 13px), calc(var(--ho-budget) * 0.022));
+            --ho-page-cur-fs:  min(clamp(15px, calc(15px + (100vw - 320px) * 0.018182), 17px), calc(var(--ho-budget) * 0.026));
+            --ho-page-sep-fs:  min(clamp(11px, calc(11px + (100vw - 320px) * 0.009091), 12px), calc(var(--ho-budget) * 0.02));
+            /* 底部 UI 链式排布：鼠标贴底（不小于 footer 避让）→ 提示在其上 → 页码再其上。
+               间距全部由 --ho-ui-gap 与可用高度预算推导，矮屏自动收紧且互不压叠，
+               不再各自写死 bottom 导致矮屏互相挤到证书上。 */
+            --ho-ui-gap:       min(clamp(6px, calc(6px + (100vw - 320px) * 0.054545), 12px), calc(var(--ho-budget) * 0.015));
+            --ho-mouse-size:   min(clamp(42px, calc(42px + (100vw - 320px) * 0.072727), 50px), calc(var(--ho-budget) * 0.07));
+            --ho-mouse-bottom: max(var(--ho-pad-bottom), min(clamp(40px, calc(40px + (100vw - 320px) * 0.072727), 48px), calc(var(--ho-budget) * 0.07)));
+            --ho-hint-bottom:  calc(var(--ho-mouse-bottom) + var(--ho-mouse-size) + var(--ho-ui-gap));
+            --ho-page-bottom:  calc(var(--ho-hint-bottom) + var(--ho-hint-fs) * 1.6 + var(--ho-ui-gap) * 3);
+
+            --ho-lb-pt:        min(clamp(56px, 9vh, 90px), calc(var(--ho-budget) * 0.12));
+            --ho-lb-pb:        min(clamp(56px, 9vh, 90px), calc(var(--ho-budget) * 0.12));
+        }
+
+        /* ===== 触屏平板 + 电脑端共用桌面一套（vw 型 clamp，430→431 无缝） ===== */
+        @media (hover: none) and (min-width: 600px), (hover: hover) and (min-width: 431px) {
+            :root {
+                --ho-pad-top:      clamp(64px, 6.1vw, 88px);
+                --ho-pad-bottom:   54px;
+
+                --ho-card-w:       min(clamp(220px, 22vw, 420px), calc(var(--ho-budget) * 0.45));
+                --ho-focus-shift:  2.5;
+
+                --ho-title-gap:    min(clamp(20px, 2.4vw, 36px), calc(var(--ho-budget) * 0.05));
+                --ho-title-fs:     min(clamp(22px, 1.9vw, 28px), calc(var(--ho-budget) * 0.045));
+                --ho-sub-fs:       min(clamp(14px, 1.1vw, 17px), calc(var(--ho-budget) * 0.026));
+                --ho-cap-fs:       min(clamp(18px, 1.6vw, 26px), calc(var(--ho-budget) * 0.03));
+
+                --ho-hint-fs:      min(clamp(12px, 0.9vw, 14px), calc(var(--ho-budget) * 0.022));
+                --ho-page-cur-fs:  min(clamp(16px, 1.1vw, 18px), calc(var(--ho-budget) * 0.026));
+                --ho-page-sep-fs:  min(clamp(12px, 0.8vw, 13px), calc(var(--ho-budget) * 0.02));
+                --ho-ui-gap:       min(clamp(8px, 1vw, 16px), calc(var(--ho-budget) * 0.015));
+                --ho-mouse-size:   min(clamp(46px, 3.4vw, 54px), calc(var(--ho-budget) * 0.07));
+                --ho-mouse-bottom: max(var(--ho-pad-bottom), min(clamp(40px, 3vw, 48px), calc(var(--ho-budget) * 0.07)));
+                --ho-hint-bottom:  calc(var(--ho-mouse-bottom) + var(--ho-mouse-size) + var(--ho-ui-gap));
+                --ho-page-bottom:  calc(var(--ho-hint-bottom) + var(--ho-hint-fs) * 1.6 + var(--ho-ui-gap) * 3);
+            }
+        }
+
+        /* 431~599 触屏手机：header.css 在这一档已是桌面 60px，顶部避让同步 64px */
+        @media (hover: none) and (min-width: 431px) and (max-width: 599px) {
+            :root { --ho-pad-top: 64px; }
+        }
+    </style>
+
+
     <link rel="stylesheet" href="../css/loader.css">
     <link rel="stylesheet" href="../css/back-btn.css">
     <link rel="stylesheet" href="../css/lightbox-arrows.css">

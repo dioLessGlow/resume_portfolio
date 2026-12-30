@@ -12,6 +12,9 @@
 /* Footer 容器 - 收起状态 */
 
 .site-footer {
+    /* 专属色值，不依赖页面级 :root 变量，避免被各页 CSS 覆盖；对浅绿背景 5.82:1，达 WCAG AA */
+    --footer-text: #1f5e24;
+    --footer-text-strong: #144d1a;
     position: fixed;
     bottom: 0;
     left: 0;
@@ -19,18 +22,12 @@
     height: 50px;
     overflow: hidden;
     background: rgba(200, 230, 201, 0.95);
-    border-top: 1px solid rgba(15, 216, 80, 0.3);
     z-index: 100;
+    /* 允许 50px ↔ auto 双向平滑插值，避免展开瞬间跳变、收起才过渡的不对称 */
+    interpolate-size: allow-keywords;
     transition: height 0.8s ease;
     /* footer 字体固定声明，不依赖页面级 body 继承，保证全站一致（含 ::after 伪元素） */
     font-family: 'Space Grotesk', sans-serif;
-}
-
-
-/* 悬停展开 */
-
-.site-footer:hover {
-    height: 70px;
 }
 
 
@@ -42,13 +39,10 @@
     left: 50%;
     top: 50%;
     transform: translate(-50%, -50%);
-    font-size: 14px;
-    color: var(--color-text-muted);
+    /* 「联系方式」320px→12px、430px→14px 线性微调 */
+    font-size: clamp(12px, calc(12px + (100vw - 320px) * 0.01818), 14px);
+    color: var(--footer-text);
     transition: opacity 0.3s;
-}
-
-.site-footer:hover::after {
-    opacity: 0;
 }
 
 
@@ -58,28 +52,25 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: clamp(8px, 2vw, 50px);
+    /* 列间隔/元素间距：桌面原规则不变（481px 起随视口渐变到 50px） */
+    gap: clamp(8px, calc(8px + (100vw - 320px) * 0.03636), 50px);
     flex-wrap: wrap;
-    padding: 25px var(--space-sm) 10px;
+    /* 左右外留白：桌面原规则不变 */
+    padding: 25px clamp(8px, calc(8px + (100vw - 320px) * 0.00909), 12px) 10px;
     transition: opacity 0.5s ease;
-}
-
-
-/* 收起时隐藏 */
-
-.site-footer:not(:hover) .footer-inner {
-    opacity: 0;
-    pointer-events: none;
 }
 
 .footer-link {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-xs);
-    color: var(--color-text-muted);
-    font-size: clamp(10px, 2vw, 12px);
+    /* 图标与文字间隔：桌面原规则不变（481px 起随视口渐变到 8px） */
+    gap: clamp(4px, calc(4px + (100vw - 320px) * 0.01818), 8px);
+    color: var(--footer-text);
+    /* 320px→10px、430px→12px 线性连续微调（系数 2/110），≥430px 锁定 12px；署名字号不变 */
+    font-size: clamp(10px, calc(10px + (100vw - 320px) * 0.01818), 12px);
     text-decoration: none;
-    padding: var(--space-xs);
+    /* 胶囊内间距：桌面原规则不变（481px 起随视口渐变到 8px） */
+    padding: clamp(4px, calc(4px + (100vw - 320px) * 0.01818), 8px);
     border-radius: 15px;
     background: rgba(46, 204, 113, 0.05);
     transition: all 0.3s;
@@ -88,31 +79,9 @@
 
 .footer-link:hover {
     background: rgba(46, 204, 113, 0.15);
-    color: var(--color-primary);
+    color: var(--footer-text-strong);
 }
 
-
-/* 移动端适配 */
-
-@media (max-width: 480px) {
-    .site-footer {
-        cursor: pointer;
-    }
-    .site-footer.expanded {
-        height: 90px;
-    }
-    .site-footer.expanded::after,
-    .site-footer:not(.expanded) .footer-inner {
-        opacity: 0;
-        pointer-events: none;
-    }
-    .site-footer:not(.expanded)::after {
-        opacity: 1;
-    }
-    .site-footer.expanded .footer-inner {
-        opacity: 1;
-    }
-}
 .footer-link .icon svg { width: 1em; height: 1em; vertical-align: -0.14em; }
 
 /* Twemoji 图标署名（CC-BY 4.0） */
@@ -129,6 +98,104 @@
     transition: opacity .3s;
 }
 
-.site-footer:hover .footer-credit {
-    opacity: .7;
+
+/* ===== 三档适配 =====
+   移动端：(max-width: 430px), (hover: none) and (max-width: 599px) → 320→430 线性、2+1 两行、点击展开
+   触屏平板：(hover: none) and (min-width: 600px) → 桌面一行排版、点击展开
+   电脑端：(hover: hover) and (min-width: 431px) → 桌面一行排版、悬停展开
+   header / 首页 hero 的触屏平板与电脑端共用桌面数值，仅 footer 的布局与展开方式分三档 */
+
+/* 电脑端（≥431px 且支持 hover）：悬停展开，避免触屏 sticky hover 导致收起态空白条 */
+@media (hover: hover) and (min-width: 431px) {
+    .site-footer:hover {
+        height: 70px;
+    }
+    .site-footer:hover::after {
+        opacity: 0;
+    }
+    .site-footer:not(:hover) .footer-inner {
+        opacity: 0;
+        pointer-events: none;
+    }
+    .site-footer:hover .footer-credit {
+        opacity: .7;
+    }
+}
+
+/* 触屏平板（≥600px 且无 hover）：沿用桌面一行排版，但由 .expanded 点击展开 */
+@media (hover: none) and (min-width: 600px) {
+    .site-footer {
+        cursor: pointer;
+    }
+    .site-footer.expanded {
+        height: auto;
+    }
+    /* 不支持 interpolate-size 的浏览器兜底 */
+    @supports not (interpolate-size: allow-keywords) {
+        .site-footer.expanded {
+            height: 70px;
+        }
+    }
+    .site-footer.expanded::after,
+    .site-footer:not(.expanded) .footer-inner {
+        opacity: 0;
+        pointer-events: none;
+    }
+    .site-footer:not(.expanded)::after {
+        opacity: 1;
+    }
+    .site-footer.expanded .footer-inner {
+        opacity: 1;
+    }
+    .site-footer.expanded .footer-credit {
+        opacity: .7;
+    }
+}
+
+/* 移动端（≤430px，或无 hover 且 <600px 的大屏手机）：点击展开、2+1 两行 */
+@media (max-width: 430px), (hover: none) and (max-width: 599px) {
+    .site-footer {
+        cursor: pointer;
+    }
+    /* 内部布局固定不随 .expanded 变化，保证展开/收起时 auto 解析高度稳定、过渡对称 */
+    .footer-inner {
+        box-sizing: border-box;
+        /* 不设固定 min-height，展开高度完全由内容与 padding 自动撑开 */
+        /* 上/下 padding 均为 12px（= 署名 bottom 3px + 高度 9px），使第二行链接恰好贴齐署名上沿、间距 0；
+           列间隔与左右留白直接沿用桌面基础 clamp（320 起线性，430→431 无缝），行距归零 */
+        padding: 12px clamp(8px, calc(8px + (100vw - 320px) * 0.00909), 12px) 12px;
+        row-gap: 0;
+        align-content: flex-start;
+    }
+    /* 统一两行（2+1）排布：用零高换行符把第三项固定到第二行，保持胶囊原宽 */
+    .footer-inner .footer-link:nth-of-type(1),
+    .footer-inner .footer-link:nth-of-type(2) { order: 1; }
+    .footer-inner::before {
+        content: '';
+        order: 2;
+        flex-basis: 100%;
+        height: 0;
+    }
+    .footer-inner .footer-link:nth-of-type(3) { order: 3; }
+
+    .site-footer.expanded {
+        height: auto;
+    }
+    /* 不支持 interpolate-size 的浏览器：用固定高度保证展开/收起仍对称 */
+    @supports not (interpolate-size: allow-keywords) {
+        .site-footer.expanded {
+            height: 75px;
+        }
+    }
+    .site-footer.expanded::after,
+    .site-footer:not(.expanded) .footer-inner {
+        opacity: 0;
+        pointer-events: none;
+    }
+    .site-footer:not(.expanded)::after {
+        opacity: 1;
+    }
+    .site-footer.expanded .footer-inner {
+        opacity: 1;
+    }
 }

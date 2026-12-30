@@ -32,7 +32,9 @@ body {
     width: 100%;
     max-width: 500px;
     margin: 0 auto;
-    padding: 0 20px; 
+    box-sizing: border-box;
+    /* 左右留白按 320px→10px、430px→14px 线性微调，桌面平滑到 20px；宽度仍由内容与 max-width 决定 */
+    padding: 0 clamp(10px, calc(10px + (100vw - 320px) * 0.03636), 20px); 
     text-align: center;
 }
 
@@ -50,7 +52,7 @@ body {
 }
 
 .home-hero h1 {
-    font-size: 36px;
+    font-size: clamp(26px, 7vw, 36px);
     margin: 0;
     font-family: 'Space Grotesk', sans-serif;
 }
@@ -75,21 +77,28 @@ body {
 /* 卡片行 */
 .honeycomb-row {
     display: flex;
-    gap: 15px;
+    gap: clamp(8px, 3vw, 15px);
     justify-content: center;
 }
 
 .avatar-row {
     display: flex;
-    gap: 15px;
+    gap: clamp(8px, 3vw, 15px);
     align-items: center;
     justify-content: center;
 }
 
+/* 头像：CSS 连续自适应，覆盖 SVG 的 width/height 属性（不干扰 GSAP 视线跟随） */
+.avatar-svg {
+    width: clamp(70px, 24vw, 120px);
+    height: clamp(60px, 20vw, 100px);
+}
+
 /* 六边形卡片 */
 .hex-card {
-    width: 80px;
-    height: 70px;
+    width: clamp(65px, 16vw, 80px);
+    height: clamp(55px, 14vw, 70px);
+    flex-shrink: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -109,11 +118,12 @@ body {
 }
 
 .hex-card .card-icon {
-    font-size: 20px;
+    font-size: clamp(16px, 4vw, 20px);
 }
 
 .hex-card .card-label {
-    font-size: 10px;
+    font-size: clamp(8px, 2vw, 10px);
+    white-space: nowrap;
     color: var(--color-primary);
     font-weight: 500;
 }
@@ -135,7 +145,8 @@ body {
 
 /* 按钮下方打字信息（预留两行高度，出现文字时不顶动布局） */
 .typewriter-info {
-    font-size: 12px;
+    /* 320→10px、430→12px 线性微调，≥430px 锁定 12px（与 header 导航 / footer 联系方式同系数） */
+    font-size: clamp(10px, calc(10px + (100vw - 320px) * 0.01818), 12px);
     color: var(--color-primary);
     min-height: 40px;
     font-weight: 500;
@@ -153,7 +164,7 @@ body {
 
 .btn-row {
     display: flex;
-    gap: 20px;
+    gap: clamp(8px, 4vw, 20px);
     justify-content: center;
 }
 
@@ -161,12 +172,12 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 12px 28px;
+    padding: clamp(10px, 2.5vw, 12px) clamp(16px, 5.5vw, 28px);
     background: linear-gradient(135deg, var(--color-primary), #3d9a3d);
     color: #fff;
     text-decoration: none;
     border-radius: 25px;
-    font-size: 14px;
+    font-size: clamp(12px, 2.8vw, 14px);
     font-weight: 600;
     transition: all 0.3s ease;
     box-shadow: 0 4px 15px rgba(45, 122, 45, 0.3);
@@ -192,70 +203,86 @@ body {
     opacity: 0.3;
 }
 
-/* 移动端 */
-@media (max-width: 480px) {
+/* 三档适配：移动端走本块；触屏平板（≥600px 且无 hover）与电脑端（≥431px 且有 hover）共用桌面基础规则 */
+@media (max-width: 430px) {
     .main-wrapper {
-        padding-top: 60px;
-        padding-bottom: 60px;
-        padding-left: 10px;
-        padding-right: 10px;
+        /* 上下留白按 header 40→42px + 4px、footer 50px + 4px 计算，避免多占 30px 导致矮屏滚动 */
+        padding-top: clamp(44px, calc(44px + (100vw - 320px) * 0.01818), 46px);
+        padding-bottom: 54px;
+        /* 左右外留白按 320px→8px、430px→10px 线性微调，与桌面 0 不冲突 */
+        padding-left: clamp(8px, calc(8px + (100vw - 320px) * 0.01818), 10px);
+        padding-right: clamp(8px, calc(8px + (100vw - 320px) * 0.01818), 10px);
     }
-    
+
+    .home-hero {
+        /* 320→14px、430→20px 线性微调，与桌面 20px 无缝衔接 */
+        gap: clamp(14px, calc(14px + (100vw - 320px) * 0.054545), 20px);
+    }
+
+    .honeycomb-wrapper {
+        /* 320→12px、430→20px 线性微调，与桌面 20px 无缝衔接 */
+        padding: clamp(12px, calc(12px + (100vw - 320px) * 0.072727), 20px) 0;
+    }
+
     .container {
-        padding: 0 10px;
         max-width: 100%;
-        box-sizing: border-box;
     }
-    
-    .hex-card {
-        width: 65px;
-        height: 55px;
-        flex-shrink: 0;
-    }
-    
-    .hex-card .card-icon {
-        font-size: 16px;
-    }
-    
-    .hex-card .card-label {
-        font-size: 8px;
-        white-space: nowrap;
-    }
-    
-    .honeycomb-row {
-        gap: 8px;
-    }
-    
-    .avatar-row {
-        gap: 8px;
-    }
-    
-    .home-hero h1 {
-        font-size: 26px;
-    }
-    
-    .avatar-svg {
-        width: 70px !important;
-        height: 60px !important;
-    }
-    
+
     .home-btns {
         width: 100%;
+        /* 320→14px、430→20px 线性微调，与桌面 20px 无缝衔接 */
+        margin-top: clamp(14px, calc(14px + (100vw - 320px) * 0.054545), 20px);
     }
-    
+
     .btn-row {
-        flex-direction: row;
         flex-wrap: wrap;
-        gap: 8px;
         justify-content: center;
     }
-    
+
     .home-btn {
-        flex: 1;
-        min-width: 120px;
-        padding: 10px 16px;
-        font-size: 12px;
+        /* 按内容宽度并排，避免 flex:1 把文字挤成两行、把按钮撑高到 58~60px */
+        flex: 0 1 auto;
+        min-width: 0;
         box-sizing: border-box;
+        white-space: nowrap;
+    }
+
+    /* 以下与 header/footer 同方法：320→430 线性微调、≥430 锁定为桌面 431px 的衔接值，桌面基础规则不动 */
+    .home-hero h1 {
+        font-size: clamp(26px, calc(26px + (100vw - 320px) * 0.037273), 30.1px);
+    }
+    .honeycomb-row,
+    .avatar-row {
+        gap: clamp(9.6px, calc(9.6px + (100vw - 320px) * 0.03), 12.9px);
+    }
+    .hex-card {
+        width: clamp(65px, calc(65px + (100vw - 320px) * 0.034517), 68.8px);
+        height: clamp(55px, calc(55px + (100vw - 320px) * 0.047159), 60.1875px);
+    }
+    .hex-card .card-icon {
+        font-size: clamp(16px, calc(16px + (100vw - 320px) * 0.010909), 17.2px);
+    }
+    .hex-card .card-label {
+        font-size: clamp(8px, calc(8px + (100vw - 320px) * 0.005455), 8.6px);
+    }
+    .avatar-svg {
+        width: clamp(76.8px, calc(76.8px + (100vw - 320px) * 0.239919), 103.188px);
+        height: clamp(64px, calc(64px + (100vw - 320px) * 0.2), 86px);
+    }
+    .btn-row {
+        gap: clamp(12.8px, calc(12.8px + (100vw - 320px) * 0.04), 17.2px);
+    }
+    .home-btn {
+        padding: clamp(10px, calc(10px + (100vw - 320px) * 0.006818), 10.75px)
+                 clamp(17.6px, calc(17.6px + (100vw - 320px) * 0.055), 23.65px);
+        font-size: clamp(12px, calc(12px + (100vw - 320px) * 0.000364), 12.04px);
+    }
+}
+
+/* 矮屏（如 320×568）取消居中上移，避免内容顶到 header 下沿 */
+@media (max-width: 430px) and (max-height: 640px) {
+    .home-hero {
+        top: 0;
     }
 }
 

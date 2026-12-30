@@ -6,14 +6,16 @@
 try{if(sessionStorage.getItem('__prNoAnim')==='1'){sessionStorage.removeItem('__prNoAnim');document.documentElement.setAttribute('data-pr-noanim','1');}}catch(e){}
 if(document.documentElement.getAttribute('data-pr-noanim')==='1'){try{if(history.scrollRestoration)history.scrollRestoration='manual';window.addEventListener('load',function(){window.scrollTo(0,0);});document.addEventListener('DOMContentLoaded',function(){window.scrollTo(0,0);});}catch(e){}var __st=document.createElement('style');__st.textContent='html[data-pr-noanim] .welcome-text,html[data-pr-noanim] .welcome-text::after,html[data-pr-noanim] .sub-text,html[data-pr-noanim] .hint{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}html[data-pr-noanim] .welcome-text::after{width:clamp(100px,20vw,200px)!important}html[data-pr-noanim] .loader{display:none!important}@keyframes __prBounceIn{0%{opacity:0;transform:translateY(42px) scale(.985)}100%{opacity:1;transform:translateY(0) scale(1)}}html[data-pr-noanim] .pr-bounce{animation:__prBounceIn .62s cubic-bezier(.34,1.42,.64,1) backwards}';document.head.appendChild(__st);document.addEventListener('DOMContentLoaded',function(){try{var SL='body>:not(#loader-container):not(#header-container):not(#footer-container):not(#back-loader):not(script):not(style)';var els=document.querySelectorAll(SL);for(var i=0;i<els.length;i++){var el=els[i];if(getComputedStyle(el).position==='fixed')continue;var d=el.querySelectorAll('*'),bad=false;for(var j=0;j<d.length;j++){if(getComputedStyle(d[j]).position==='fixed'){bad=true;break;}}if(!bad)el.className+=' pr-bounce';}}catch(e){}});}
 var sy=0,sx=0,dragging=false,pull=0,clr=null,ui=null,ico=null,txt=null,loading=false;
-var MAX=90,TH=56;
+var MAX=64,TH=42;
+// 提示条从 header 下沿拉出：取当前 header 实际高度（无 header 的页面为 0）
+function prHeaderH(){var h=document.querySelector('.site-header');return h?Math.round(h.getBoundingClientRect().height):0;}
 function body(){return document.body;}
 var SEL='body>:not(#loader-container):not(#header-container):not(#footer-container):not(#back-loader):not(script):not(style)';function movers(){return document.querySelectorAll(SEL);}var prFx=null;function prScan(){prFx=[];var a=movers();for(var i=0;i<a.length;i++){var f=false,d=a[i].querySelectorAll('*');for(var j=0;j<d.length;j++){if(getComputedStyle(d[j]).position==='fixed'){f=true;break;}}prFx.push(f);}}function setMoveY(p,trans){var els=movers();if(prFx===null)prScan();for(var i=0;i<els.length;i++){if(getComputedStyle(els[i]).position==='fixed'||prFx[i])continue;els[i].style.transition=trans||'none';els[i].style.translate=p?('0 '+p+'px'):'';}return els;}
 function ensureUI(){
   if(ui)return ui;
   var b=body();if(!b)return null;
   ui=document.createElement('div');
-  ui.style.cssText='position:fixed;top:0;left:0;right:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;gap:8px;height:52px;transform:translateY(-60px);color:#2f7d32;font:14px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;pointer-events:none;';
+  ui.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99;display:flex;align-items:center;justify-content:center;gap:8px;height:40px;transform:translateY(-40px);color:#2f7d32;font:14px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;pointer-events:none;';
   ico=document.createElement('span');
   ico.style.cssText='display:inline-block;width:18px;height:18px;box-sizing:border-box;border:2px solid #2f7d32;border-top-color:transparent;border-radius:50%;';
   txt=document.createElement('span');txt.textContent='下拉刷新';
@@ -23,7 +25,7 @@ function ensureUI(){
 }
 function setUI(p){
   var u=ensureUI();if(!u)return;
-  u.style.transform='translateY('+(p-56)+'px)';
+  u.style.top=prHeaderH()+'px';u.style.transform='translateY('+(-40+Math.min(1,p/TH)*40)+'px)';
   if(loading)return;
   if(p>=TH){txt.textContent='松开刷新';ico.style.transform='rotate(180deg)';}
   else{txt.textContent='下拉刷新';ico.style.transform='rotate('+(p*3)+'deg)';}
@@ -35,7 +37,7 @@ function setPull(p){
 function spring(){
   var els=setMoveY(0,'translate .4s cubic-bezier(.34,1.4,.64,1)');
   pull=0;
-  if(ui)ui.style.transform='translateY(-60px)';
+  if(ui)ui.style.transform='translateY(-40px)';
   if(clr)clearTimeout(clr);
   clr=setTimeout(function(){for(var i=0;i<els.length;i++)els[i].style.transition='';},460);
 }
@@ -43,8 +45,8 @@ function doRefresh(){
   loading=true;
   if(!document.getElementById('__prkf')){var st=document.createElement('style');st.id='__prkf';st.textContent='@keyframes __prspin{to{transform:rotate(360deg)}}';document.head.appendChild(st);}
   txt.textContent='刷新中…';ico.style.animation='__prspin .7s linear infinite';ico.style.transform='';
-  setMoveY(52,'translate .2s');
-  if(ui)ui.style.transform='translateY(48px)';
+  setMoveY(40,'translate .2s');
+  if(ui)ui.style.transform='translateY(0px)';
   try{sessionStorage.setItem('__prNoAnim','1');}catch(e){}
   setTimeout(function(){location.reload();},450);
 }
@@ -74,7 +76,7 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
     <link rel="preconnect" href="https://esm.sh" crossorigin>
 <link rel="stylesheet" href="../css/header.css">
     <link rel="stylesheet" href="../css/footer.css">
-    <link rel="stylesheet" href="../css/intro.css">
+    <link rel="stylesheet" href="../css/index.css">
     <link rel="stylesheet" href="../css/loader.css">
     <style>
         * {
@@ -83,73 +85,113 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
             padding: 0;
         }
 
+        /* 本页沿用自有灰底视觉；index.css 只提供 body 的 flex column 框架，
+           不覆盖它的 min-height / margin / display，避免破坏一屏不滚动 */
         body {
-            min-height: 100vh;
-    min-height: 100dvh;
+            --ww-bg: #f0f1f3;
+            background: var(--ww-bg);
+            color: #1a1a2e;
             font-family: "Inter", "Noto Sans SC", sans-serif;
-            background: var(--gray1, #f0f1f3);
-            color: var(--color-text, #1a1a2e);
             transition: background 0.8s ease;
-            padding-top: 70px;
-            /* 预留固定 footer 的高度，避免内容被压住 */
-            padding-bottom: 70px;
         }
 
-        .page-wrapper {
+        /* ===== 框架：与 works.html / home 一致 =====
+           body(flex column，来自 index.css) -> .main-wrapper(flex:1,min-height:0)
+           -> .container(flex:1,min-height:0) -> .scene(margin:auto 居中)。
+           header/footer 为 fixed 悬浮层，上下由 --ww-pad-* 预留净空。
+           组件尺寸/间距/字号统一 clamp(MIN, calc(MIN+(100vw-320px)*k), MAX)，
+           k=(MAX-MIN)/110，320→430 线性、430 锁定；431 起桌面档 vw 型 clamp 接管。
+           每项再取 min(..., --ww-budget×系数)，让矮屏时按可用高度等比缩小，
+           保证内容总高永远 ≤ main-wrapper 的内容高度（一屏不滚动）。 */
+        .main-wrapper {
+            --ww-pad-top:    clamp(44px, calc(44px + (100vw - 320px) * 0.018182), 46px);
+            --ww-pad-bottom: 54px;
+            --ww-gutter:     clamp(8px, calc(8px + (100vw - 320px) * 0.018182), 10px);
+            --ww-scene-w:    clamp(279px, calc(279px + (100vw - 320px) * 1), 389px);
+            /* 可用高度 = 视口高 - 上下避让，等价于 main-wrapper 的 content 高度 */
+            --ww-budget:     calc(100dvh - var(--ww-pad-top) - var(--ww-pad-bottom));
+
+            --ww-gap:        min(clamp(8px,  calc(8px  + (100vw - 320px) * 0.036364), 12px), calc(var(--ww-budget) * 0.022));
+            --ww-sub-fs:     min(clamp(11px, calc(11px + (100vw - 320px) * 0.018182), 13px), calc(var(--ww-budget) * 0.028));
+            --ww-obs-fs:     min(clamp(9px,  calc(9px  + (100vw - 320px) * 0.009091), 10px), calc(var(--ww-budget) * 0.022));
+            --ww-snack-row:  min(clamp(80px, calc(80px + (100vw - 320px) * 0.109091), 92px), calc(var(--ww-budget) * 0.19));
+            --ww-snack-gap:  min(clamp(6px,  calc(6px  + (100vw - 320px) * 0.018182), 8px),  calc(var(--ww-budget) * 0.014));
+            --ww-snack-fs:   min(clamp(9px,  calc(9px  + (100vw - 320px) * 0.009091), 10px), calc(var(--ww-budget) * 0.022));
+            --ww-pudgy:      min(clamp(120px, calc(120px + (100vw - 320px) * 0.236364), 146px), calc(var(--ww-budget) * 0.30));
+            --ww-react-fs:   min(clamp(12px, calc(12px + (100vw - 320px) * 0.018182), 14px), calc(var(--ww-budget) * 0.028));
+
+            flex: 1;
+            min-height: 0;
             display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: calc(100vh - 120px - 70px);
-            padding: 2rem 1rem;
-            position: relative;
+            flex-direction: column;
+            padding-top: var(--ww-pad-top);
+            padding-bottom: var(--ww-pad-bottom);
+            /* 左右留白统一交给 .container 的 --ww-gutter，避免与 index.css
+               移动端块给 .main-wrapper 的 padding-left/right 叠成两层 */
+            padding-left: 0;
+            padding-right: 0;
         }
 
-        .scene {
-            text-align: center;
-            max-width: 600px;
+        .container {
+            flex: 1;
+            min-height: 0;
+            max-width: none;
             width: 100%;
+            padding: 0 var(--ww-gutter);
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 富余空间时垂直居中；内容超高时 margin:auto 归零，不会被裁掉顶部 */
+        .scene {
+            width: min(var(--ww-scene-w), 100%);
+            margin: auto;
             display: flex;
             flex-direction: column;
             align-items: center;
+            gap: var(--ww-gap);
             position: relative;
             z-index: 1;
         }
 
         .subtitle {
-            margin-top: 0.4rem;
-            font-size: 0.95rem;
+            font-size: var(--ww-sub-fs);
             font-family: "Inter", "Noto Sans SC", sans-serif;
             color: #6b7280;
-            margin-bottom: 1.8rem;
+            line-height: 1.6;
+            flex: none;
         }
 
         .observer {
-            margin: 0.8rem 0 1.4rem;
             font-family: "Space Grotesk", sans-serif;
-            font-size: 0.8rem;
+            font-size: var(--ww-obs-fs);
             color: #9ca3af;
             letter-spacing: 0.4px;
             min-height: 1.2em;
             opacity: 0;
             transition: opacity 0.6s ease;
+            flex: none;
         }
 
         /* === Snack Menu === */
         .snack-menu {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 0.9rem;
-            margin-bottom: 2rem;
+            grid-auto-rows: var(--ww-snack-row);
+            gap: var(--ww-snack-gap);
             width: 100%;
+            flex: none;
         }
 
         .snack {
-            height: 110px;
+            min-height: 0;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
             border-radius: 14px;
-            padding: 0.7rem;
+            padding: calc(var(--ww-snack-row) * 0.075);
             background: rgba(0, 0, 0, 0.03);
             backdrop-filter: blur(10px);
             border: 1px solid rgba(0, 0, 0, 0.08);
@@ -163,11 +205,15 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
             text-align: center;
             appearance: none;
             -webkit-appearance: none;
+            overflow: hidden;
         }
 
+        /* 图片区随卡片高度伸缩，不再写死像素，矮屏自动收紧 */
         .snack img {
+            flex: 1 1 auto;
+            min-height: 0;
             width: 100%;
-            height: 60px;
+            height: 0;
             object-fit: contain;
             object-position: center;
             display: block;
@@ -177,11 +223,12 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
 
         .snack span {
             display: block;
-            margin-top: 0.3rem;
+            flex: none;
             font-family: "Inter", "Noto Sans SC", sans-serif;
-            font-size: 0.8rem;
+            font-size: var(--ww-snack-fs);
             color: #4b5563;
             text-align: center;
+            line-height: 1.4;
         }
 
         .snack:hover {
@@ -197,9 +244,9 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
         }
 
         .pudgy-container {
-            margin: 1rem auto 0;
-            width: clamp(150px, 35vw, 230px);
+            width: var(--ww-pudgy);
             text-align: center;
+            flex: none;
         }
 
         #pudgy {
@@ -223,53 +270,11 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
             background: none;
         }
 
-        /* === Mobile 紧凑化：保证一屏完整放下胖吉 === */
-        @media (max-width: 600px) {
-            .page-wrapper {
-                padding: 1rem 0.8rem;
-                /* dvh 跟随移动端地址栏伸缩，避免浏览器工具栏收起/展开时整页高度跳动 */
-                min-height: calc(100vh - 70px - 70px);
-                min-height: calc(100dvh - 70px - 70px);
-            }
-
-            .subtitle {
-                margin-bottom: 1rem;
-            }
-
-            .observer {
-                margin: 0.4rem 0 0.8rem;
-            }
-
-            .snack-menu {
-                gap: 0.55rem;
-                margin-bottom: 1rem;
-            }
-
-            .snack {
-                height: 92px;
-                padding: 0.5rem;
-                border-radius: 12px;
-            }
-
-            .snack img {
-                height: 44px;
-            }
-
-            .snack span {
-                font-size: 0.72rem;
-                margin-top: 0.2rem;
-            }
-
-            .pudgy-container {
-                width: clamp(120px, 34vw, 160px);
-                margin-top: 0.4rem;
-            }
-        }
-
         /* === Reaction === */
         .reaction {
-            margin: 1rem auto 0;
-            font-size: 1.1rem;
+            /* 判词与胖吉之间留出与其它区块一致的间隔（同 --ww-gap，三档/矮屏自动同步） */
+            margin-top: var(--ww-gap);
+            font-size: var(--ww-react-fs);
             line-height: 1.5;
             min-height: 1.65em;
             text-transform: uppercase;
@@ -288,7 +293,7 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
 
         /* === TRUE STATE === */
         body.true {
-            background: radial-gradient(circle at 20% 20%, #e8f5e9, var(--gray1, #f0f1f3) 70%);
+            background: radial-gradient(circle at 20% 20%, #e8f5e9, var(--ww-bg, #f0f1f3) 70%);
         }
 
         body.true #pudgy {
@@ -301,7 +306,7 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
 
         /* === FALSE STATE === */
         body.false {
-            background: radial-gradient(circle at 20% 20%, #fce4ec, var(--gray1, #f0f1f3) 70%);
+            background: radial-gradient(circle at 20% 20%, #fce4ec, var(--ww-bg, #f0f1f3) 70%);
         }
 
         body.false #pudgy {
@@ -312,10 +317,28 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
             color: #e11d48;
         }
 
-        /* === Mobile === */
+        /* 431~599 触屏手机：header.css 在这一档已是桌面 60px，顶部避让需同步到 64px */
+        @media (hover: none) and (min-width: 431px) and (max-width: 599px) {
+            .main-wrapper { --ww-pad-top: 64px; }
+        }
 
+        /* ===== 触屏平板 + 电脑端共用桌面一套（vw 型 clamp，430→431 无缝） ===== */
+        @media (hover: none) and (min-width: 600px), (hover: hover) and (min-width: 431px) {
+            .main-wrapper {
+                --ww-pad-top:   clamp(64px, 6.1vw, 88px);
+                --ww-gutter:   clamp(10px, 2vw, 32px);
+                --ww-scene-w:  clamp(389px, 42vw, 600px);
+                --ww-gap:       min(clamp(12px, 1.4vw, 22px), calc(var(--ww-budget) * 0.022));
+                --ww-sub-fs:    min(clamp(13px, 1.1vw, 18px), calc(var(--ww-budget) * 0.028));
+                --ww-obs-fs:    min(clamp(10px, 0.8vw, 13px), calc(var(--ww-budget) * 0.022));
+                --ww-snack-row: min(clamp(92px, 7vw, 160px), calc(var(--ww-budget) * 0.19));
+                --ww-snack-gap: min(clamp(8px, 0.8vw, 14px), calc(var(--ww-budget) * 0.014));
+                --ww-snack-fs:  min(clamp(10px, 0.9vw, 14px), calc(var(--ww-budget) * 0.022));
+                --ww-pudgy:    min(clamp(146px, 16vw, 230px), calc(var(--ww-budget) * 0.30));
+                --ww-react-fs: min(clamp(14px, 1.2vw, 20px), calc(var(--ww-budget) * 0.028));
+            }
+        }
     </style>
-    <base target="_blank">
     <base target="_blank">
     <link rel="stylesheet" href="../css/back-btn.css">
     <link rel="stylesheet" href="../fonts/fonts.css">
@@ -332,8 +355,9 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
 
     <div id="header-container"></div>
 
-    <div class="page-wrapper">
-        <div class="scene">
+    <div class="main-wrapper">
+        <div class="container">
+            <div class="scene">
             <p class="subtitle">投喂零食，胖吉来审判 — 你的选择能过审吗？</p>
             <p class="observer" id="observerText">正在初始化观察...</p>
 
@@ -388,6 +412,7 @@ document.addEventListener('touchcancel',function(){if(!dragging)return;dragging=
                      ready 类让图片直接可见（opacity:1），避免 LCP 卡在 JS 加类时机。 -->
                 <img id="pudgy" class="ready" src="../images/pudgy/idle.webp?v=20261113b" fetchpriority="high" alt="胖吉正在判断">
                 <div class="reaction" id="reactionText"></div>
+            </div>
             </div>
         </div>
     </div>
